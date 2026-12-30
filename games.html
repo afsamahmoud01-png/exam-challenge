@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exam Challenge picture games</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--deep:#0f1218;--card:#1a1f29;--up:#262d3b;--line:#303746;--t:#f5f7fa;--soft:#a4adbd;--blue:#3a6cf0;--gold:#e8c36a;--mint:#2ec4a6;--bad:#c93a3f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--deep);color:var(--t);font:17px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1,h2{font-weight:600;line-height:1.1}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:14px max(16px,4vw)}
+header b{font-size:22px;font-weight:600}header b span{color:var(--gold)}
+main{max-width:1000px;margin:auto;padding:32px max(16px,4vw) 64px}
+.lead{color:var(--soft);margin:10px 0 26px;max-width:60ch}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+.g{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;text-align:start;display:grid;gap:10px;align-content:start}
+button.g:hover{background:var(--up)}
+.g .art{height:120px;border-radius:12px;background:var(--deep);display:grid;place-items:center;overflow:hidden}
+.g .art svg,.g .art img{height:88px;max-width:85%}
+.g h2{font-size:24px}.g p{color:var(--soft);font-size:16px;line-height:1.4}.g .best{color:var(--gold);font-weight:500;font-size:15px}
+.g.soon{opacity:.65}
+.play{max-width:640px;margin:auto}
+.bar{display:flex;justify-content:space-between;gap:12px;font-weight:500;margin-bottom:12px}
+.bar b{color:var(--gold);font-weight:600}
+.time{height:8px;border-radius:8px;background:var(--up);overflow:hidden;margin-bottom:16px}.time i{display:block;height:100%;background:var(--blue);transform-origin:left}
+.box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,4vw,28px)}
+.box h2{font-size:clamp(23px,4vw,30px);margin-bottom:16px}
+.pic{display:grid;place-items:center;margin-bottom:18px}.pic img{width:min(100%,340px);border-radius:8px;border:1px solid var(--line);display:block}.pic svg{width:min(100%,330px);height:auto}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opts button{min-height:58px;border:1px solid var(--line);background:var(--deep);border-radius:14px;padding:10px;font-weight:500;line-height:1.2;display:grid;place-items:center}
+.opts button:hover:not([disabled]){border-color:var(--t)}.opts button[disabled]{cursor:default}
+.opts .ok{background:var(--mint);color:var(--deep);border-color:var(--mint)}.opts .no{background:var(--bad);border-color:var(--bad)}.opts .dim{opacity:.45}
+.opts svg{width:46px;height:46px}
+.say{min-height:56px;margin-top:16px;font-weight:500}.say span{color:var(--soft);font-weight:400}
+.btn{border:0;border-radius:12px;background:var(--blue);color:#fff;font-weight:600;min-height:50px;padding:12px 24px}
+.btn.q{background:var(--up)}.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+.val{font-size:52px;font-weight:600;color:var(--gold);text-align:center;line-height:1}
+input[type=range]{width:100%;height:44px;accent-color:var(--gold);margin:8px 0 4px}
+.end{text-align:center}.end .n{font-size:clamp(64px,14vw,104px);font-weight:600;color:var(--gold);line-height:1}
+</style>
+</head>
+<body>
+<header style="display:flex;justify-content:space-between;align-items:center;gap:12px"><b>Exam <span>Challenge</span></b><a href="index.html" class="btn q" style="text-decoration:none;color:inherit;min-height:44px;padding:10px 18px">Back to exams</a></header>
+<main id="app"></main>
+<script>
+{
+const $=i=>document.getElementById(i),app=$("app");
+const rnd=n=>Math.floor(Math.random()*n),mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const KEY="examchallenge.pictures";let best={};try{best=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(best))}catch(e){}};
+const CC="AD AE AF AG AL AM AO AR AT AU AZ BA BB BD BE BF BG BH BI BJ BN BO BR BS BT BW BY BZ CA CD CF CG CH CI CL CM CN CO CR CU CV CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FM FR GA GB GD GE GH GM GN GQ GR GT GW GY HN HR HT HU ID IE IL IN IQ IR IS IT JM JO JP KE KG KH KI KM KN KP KR KW KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MG MH MK ML MM MN MR MT MU MV MW MX MY MZ NA NE NG NI NL NO NP NR NZ OM PA PE PG PH PK PL PS PT PW PY QA RO RS RU RW SA SB SC SD SE SG SI SK SL SM SN SO SR SS ST SV SY SZ TD TG TH TJ TL TM TN TO TR TT TV TZ UA UG US UY UZ VA VC VE VN VU WS YE ZA ZM ZW".split(" ");
+const EASY="AR AU BR CA CH CN DE EG ES FR GB GR IN IT JM JP KR MX NG NO NZ PK PT QA SA SE TR US ZA AE MA KE".split(" ");
+const dn=new Intl.DisplayNames(["en"],{type:"region"}),FIX={CD:"DR Congo",CG:"Republic of the Congo",MM:"Myanmar",PS:"Palestine",CI:"Ivory Coast",TR:"Turkey",CZ:"Czechia",MK:"North Macedonia"};
+const cname=c=>FIX[c]||dn.of(c);
+/* flags too alike to offer together */
+const TWIN=[["TD","RO"],["ID","MC"],["NL","LU"],["IE","CI"],["SN","ML"],["AU","NZ"],["SI","SK"],["VE","CO"],["CO","EC"],["YE","EG"],["EG","SY"],["SY","IQ"],["IQ","YE"],["RU","SI"],["NO","IS"],["ML","GN"]];
+const twin=(a,b)=>TWIN.some(t=>t.includes(a)&&t.includes(b));
+
+const F={};const flag=c=>F[c]||"";
+const flagQs=()=>[...mix(EASY).slice(0,6),...mix(CC.filter(c=>!EASY.includes(c))).slice(0,9)].map(c=>{
+  const pool=EASY.includes(c)?EASY:CC,o=[];for(const x of mix(pool))if(x!==c&&!twin(x,c)&&o.length<3)o.push(x);
+  return{h:"Which country's flag is this?",pic:`<img src="${flag(c)}" alt="A country's flag to identify">`,opts:mix([c,...o]).map(x=>({t:cname(x),ok:x===c})),why:`This is the flag of ${cname(c)}.`}});
+
+const svg=(w,h,s,l)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${l}">${s}</svg>`;
+const DIR=["Up","Right","Down","Left"];
+const arrow=d=>`<path transform="rotate(${d*90})" d="M0 14V-12M-10 -3L0 -14L10 -3" fill="none" stroke="#e8c36a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+const SH=["circle","square","triangle"],FL=["solid","outlined","crossed"];
+const shape=(s,f)=>{const a=`fill="${f===0?"#e8c36a":"none"}" stroke="#e8c36a" stroke-width="4" stroke-linejoin="round"`;
+  return[`<circle r="14" ${a}/>`,`<rect x="-13" y="-13" width="26" height="26" ${a}/>`,`<path d="M0 -15L16 13H-16Z" ${a}/>`][s]+(f===2?`<path d="M-6 ${s===2?-1:-6}L6 ${s===2?9:6}M6 ${s===2?-1:-6}L-6 ${s===2?9:6}" stroke="#e8c36a" stroke-width="3"/>`:"")};
+const dots=n=>{const P=[[-11,-11],[0,-11],[11,-11],[-11,0],[0,0],[11,0],[-11,11],[0,11],[11,11]];return P.slice(0,n).map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4.200" fill="#e8c36a"/>`).join("")};
+const grid=(cells,l)=>svg(174,174,cells.map((c,k)=>{const x=(k%3)*58+2,y=Math.floor(k/3)*58+2;return `<rect x="${x}" y="${y}" width="54" height="54" rx="8" fill="#262d3b"/>`+(c===null?`<text x="${x+27}" y="${y+37}" text-anchor="middle" font-size="28" font-weight="600" fill="#f5f7fa">?</text>`:`<g transform="translate(${x+27} ${y+27})">${c}</g>`)}).join(""),l);
+const icon=(s,l)=>`<svg viewBox="-24 -24 48 48" role="img" aria-label="${l}">${s}</svg>`;
+const GEN={
+  arrows(){const a=rnd(4),r=[1,3][rnd(2)],d=[1,2,3][rnd(3)],v=k=>(a+Math.floor(k/3)*d+(k%3)*r)%4,c=[...Array(9)].map((_,k)=>k===8?null:arrow(v(k)));
+    return{h:"Which arrow completes the grid?",pic:grid(c,"Grid of arrows, row by row: "+[...Array(8)].map((_,k)=>DIR[v(k)]).join(", ")+", missing"),opts:[0,1,2,3].map(x=>({t:icon(arrow(x),DIR[x]),ok:x===v(8)})),why:`Along each row, the arrow makes a quarter turn ${r===1?"clockwise":"anticlockwise"}.`}},
+  shapes(){const p=mix([0,1,2]),f=mix([0,1,2]),v=k=>{const i=Math.floor(k/3),j=k%3;return[p[(i+j)%3],f[(i+2*j)%3]]},[s,g]=v(8);
+    return{h:"Which shape completes the grid?",pic:grid([...Array(9)].map((_,k)=>k===8?null:shape(...v(k))),"Grid of shapes, row by row: "+[...Array(8)].map((_,k)=>FL[v(k)[1]]+" "+SH[v(k)[0]]).join(", ")+", missing"),
+      opts:mix([[s,g],[s,(g+1)%3],[(s+1)%3,g],[(s+2)%3,(g+2)%3]]).map(x=>({t:icon(shape(...x),FL[x[1]]+" "+SH[x[0]]),ok:x[0]===s&&x[1]===g})),why:`Every row has each shape and each style once, so it's the ${FL[g]} ${SH[s]}.`}},
+  dots(){const R=[0,1,2].map(()=>{const a=1+rnd(4),b=1+rnd(4);return[a,b,a+b]}),n=R[2][2],w=new Set([n]);while(w.size<4){const x=n+[-2,-1,1,2,3,-3][rnd(6)];if(x>0&&x<10)w.add(x)}
+    return{h:"How many dots are missing?",pic:grid(R.flat().map((x,k)=>k===8?null:dots(x)),"Grid of dots, row by row: "+R.flat().slice(0,8).join(", ")+", missing"),opts:[...w].sort((a,b)=>a-b).map(x=>({t:String(x),ok:x===n})),why:`In each row, the first two boxes add up to the third: ${R[2][0]} + ${R[2][1]} = ${n}.`}},
+  numbers(){const k=rnd(4),a=2+rnd(6),d=3+rnd(7);let s,why;
+    if(k===0){s=[0,1,2,3,4].map(i=>a+i*d);why=`Each number goes up by ${d}.`}
+    if(k===1){const m=2+rnd(2);s=[0,1,2,3,4].map(i=>a*m**i);why=`Each number is multiplied by ${m}.`}
+    if(k===2){s=[a];for(let i=0;i<4;i++)s.push(s[i]+d+i*2);why=`The steps grow by 2 each time: ${[0,1,2,3].map(i=>d+i*2).join(", ")}.`}
+    if(k===3){s=[a,a+d];for(let i=2;i<5;i++)s.push(s[i-1]+s[i-2]);why="Each number is the sum of the two before it."}
+    const n=s[4],w=new Set([n]);for(const x of mix([n-d,n+d,n-1,n+2,n-3,n+4]))if(w.size<4&&x>0&&x!==s[3])w.add(x);
+    return{h:"Which number comes next?",pic:`<p style="font-size:clamp(26px,6vw,38px);font-weight:600;padding:22px 0;text-align:center">${s.slice(0,4).join("&ensp;")}&ensp;<span style="color:var(--gold)">?</span></p>`,opts:mix([...w]).map(x=>({t:String(x),ok:x===n})),why}}
+};
+const patternQs=()=>mix(["arrows","arrows","shapes","shapes","shapes","dots","dots","numbers","numbers","numbers"]).map(k=>GEN[k]());
+
+const pt=(cx,cy,r,a)=>[cx+r*Math.cos(a),cy-r*Math.sin(a)];
+const anglePic=(deg,turn,l)=>{const a=turn*Math.PI/180,b=(turn+deg)*Math.PI/180,p=pt(150,130,110,a),q=pt(150,130,110,b),u=pt(150,130,36,a),v=pt(150,130,36,b),f=n=>n.map(x=>x.toFixed(1)).join(" ");
+  return svg(300,260,`<path d="M${f(p)}L150 130L${f(q)}" fill="none" stroke="#f5f7fa" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M${f(u)}A36 36 0 0 0 ${f(v)}" fill="none" stroke="#e8c36a" stroke-width="5"/>`,l)};
+const angleQs=()=>[...Array(10)].map((_,i)=>({angle:i<3?[30,45,60,90,120,135,150][rnd(7)]:10+rnd(161),turn:rnd(360)}));
+
+const GAMES={
+  flags:{name:"Flags",text:"Name the country. 15 flags, 10 seconds each.",sec:10,make:flagQs,get art(){return `<img src="${flag("BR")}" alt="">`}},
+  angle:{name:"Guess the Angle",text:"Slide to your best estimate. 10 angles, and the closest guess scores most.",sec:20,make:angleQs,art:anglePic(62,10,"")},
+  patterns:{name:"Brain Lab",text:"Crack the pattern. 10 puzzles, 40 seconds each.",sec:40,make:patternQs,art:grid([0,1,2,1,2,0,2,0,null].map(x=>x===null?null:shape(x,0)),"")}
+};
+let G=null,tick=null;
+const stop=()=>{clearInterval(tick);tick=null};
+function menu(){stop();G=null;
+  app.innerHTML=`<h1 style="font-size:clamp(34px,6vw,50px)">Picture games</h1><p class="lead">Short, fast rounds away from the 18 subjects. Answer quickly for more points.</p>
+  <div class="games">${Object.entries(GAMES).map(([k,g])=>`<button class="g" data-k="${k}"><span class="art">${g.art}</span><h2>${g.name}</h2><p>${g.text}</p><span class="best">${best[k]?`Your best: ${best[k].toLocaleString()}`:"Not played yet"}</span></button>`).join("")}
+  <div class="g soon"><span class="art"><svg viewBox="0 0 90 60" aria-hidden="true"><rect x="8" y="8" width="74" height="44" rx="10" fill="none" stroke="#a4adbd" stroke-width="4" stroke-dasharray="8 6"/><text x="45" y="39" text-anchor="middle" font-size="24" fill="#a4adbd">?</text></svg></span><h2>Guess the Logo</h2><p>Coming soon.</p></div></div>`;
+  app.querySelector(".games").onclick=e=>{const b=e.target.closest("button");if(b)start(b.dataset.k)}}
+function start(k){G={k,name:GAMES[k].name,sec:GAMES[k].sec,qs:GAMES[k].make(),i:0,pts:0,good:0};ask()}
+const top_=()=>`<div class="bar"><span>${G.name} · ${G.i+1} of ${G.qs.length}</span><b>${G.pts.toLocaleString()} points</b></div><div class="time"><i id="t"></i></div>`;
+function clock(end){const t0=performance.now();stop();tick=setInterval(()=>{const l=1-(performance.now()-t0)/1000/G.sec;if(l<=0){stop();end(G.sec);return}$("t").style.transform=`scaleX(${l})`},60);return()=>(performance.now()-t0)/1000}
+/* 150, 130 or 110 points: first 30%, next 30%, rest of the time */
+const speed=s=>s<=G.sec*.3?150:s<=G.sec*.6?130:110;
+async function ask(){const q=G.qs[G.i],me=G;scrollTo(0,0);
+  if(G.k==="angle")return askAngle(q);
+  app.innerHTML=`<div class="play">${top_()}<div class="box"><h2>${q.h}</h2><div class="pic">${q.pic}</div><div class="opts" id="o">${q.opts.map((o,i)=>`<button data-i="${i}">${o.t}</button>`).join("")}</div><div class="say" id="s" role="status"></div></div><div class="row"><button class="btn q" id="x">Leave game</button></div></div>`;
+  $("x").onclick=menu;
+  const im=app.querySelector(".pic img");if(im)try{await im.decode()}catch(e){}
+  if(G!==me||me.qs[me.i]!==q||!$("o"))return;
+  let done=false;const end=(s,pick)=>{if(done)return;done=true;stop();const ok=pick!=null&&q.opts[pick].ok,p=ok?speed(s):0;G.pts+=p;if(ok)G.good++;
+    [...$("o").children].forEach((b,i)=>{b.disabled=true;b.className=q.opts[i].ok?"ok":i===pick?"no":"dim"});
+    $("s").innerHTML=`${ok?`Correct! +${p}`:pick==null?"Time's up!":"Not quite."} <span>${q.why}</span>`;next()};
+  const now=clock(s=>end(s,null));$("o").onclick=e=>{const b=e.target.closest("button");if(b)end(now(),+b.dataset.i)}}
+function askAngle(q){
+  app.innerHTML=`<div class="play">${top_()}<div class="box"><h2>How big is this angle?</h2><div class="pic">${anglePic(q.angle,q.turn,"An angle to estimate")}</div><div class="val"><span id="v">90</span>°</div><label for="r" style="position:absolute;left:-9999px">Your estimate in degrees</label><input type="range" id="r" min="0" max="180" value="90"><button class="btn" id="go" style="width:100%">Lock in my guess</button><div class="say" id="s" role="status"></div></div><div class="row"><button class="btn q" id="x">Leave game</button></div></div>`;
+  $("x").onclick=menu;const r=$("r");r.oninput=()=>$("v").textContent=r.value;let done=false;
+  const end=()=>{if(done)return;done=true;stop();const g=+r.value,d=Math.abs(g-q.angle),p=Math.max(0,150-d*5);G.pts+=p;if(d<=5)G.good++;r.disabled=true;$("go").remove();
+    $("s").innerHTML=`${d===0?"Exactly right!":d<=5?"So close!":d<=15?"Good eye.":"Not this time."} +${p} <span>It's ${q.angle}°${d?`, and you were ${d}° away`:""}.</span>`;next()};
+  clock(end);$("go").onclick=end}
+function next(){const l=G.i===G.qs.length-1,b=document.createElement("button");b.className="btn";b.textContent=l?"See my score":"Next";b.onclick=()=>{if(l)finish();else{G.i++;ask()}};app.querySelector(".row").prepend(b);b.focus({preventScroll:true});b.scrollIntoView({block:"nearest"})}
+function finish(){const {k,pts,good,qs,name}=G,old=best[k]||0,nb=pts>old;if(nb){best[k]=pts;keep()}
+  app.innerHTML=`<div class="play"><div class="box end"><h2>${name}</h2><div class="n">${pts.toLocaleString()}</div><p>${k==="angle"?`${good} of ${qs.length} within 5 degrees`:`${good} of ${qs.length} correct`} · maximum ${(qs.length*150).toLocaleString()}</p><p style="color:var(--gold);font-weight:500;margin-top:8px">${nb&&old?"New personal best!":nb?"Your first score is set.":`Your best: ${old.toLocaleString()}`}</p><div class="row" style="justify-content:center"><button class="btn" id="a">Play again</button><button class="btn q" id="m">All games</button></div></div></div>`;
+  $("a").onclick=()=>start(k);$("m").onclick=menu}
+app.innerHTML="<p>Loading…</p>";
+fetch("flags.json").then(r=>r.json()).then(a=>{a.forEach(([c,x])=>F[c.toUpperCase()]="data:image/svg+xml,"+encodeURIComponent(x));menu()}).catch(()=>{app.innerHTML="<p>The flags couldn't load. Please reload the page.</p>"});
+}
+</script>
+</body>
+</html>

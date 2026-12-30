@@ -439,13 +439,13 @@ function pickStatus(id){const x=statusItems().find(x=>x.id===id),f=S.feat.includ
 
 function nav(){
   const on=(...v)=>v.includes(view.v)?"on":"",p=S.player;
-  $("nav").innerHTML=p?`<button class="pill ${on("arena","cat","exam","result")}" id="nArena">Arena</button>
+  $("nav").innerHTML=p?`<button class="pill ${on("arena","cat","exam","result")}" id="nArena">Arena</button><button class="pill" id="nGames">Games</button>
     <button class="pill ${on("comms","comm")}" id="nComm">Communities</button><button class="pill ${on("top")}" id="nTop">Leaders</button>
     ${member?`<button class="pill ${on("dash")}" id="nDash">${mainItem().svg(30)}<span class="nt">${esc(p.name)}<small>${myTitle()}</small></span></button>`:`<button class="pill ${on("signup","login")}" id="nUp">Sign up</button>`}`:`<button class="pill" id="nIn">Log in</button>`;
   const w=(id,v)=>{if($(id))$(id).onclick=()=>exam?leaveExam({v}):go({v})};
-  w("nArena","arena");w("nComm","comms");w("nTop","top");w("nDash","dash");w("nUp","signup");w("nIn","login");
+  w("nArena","arena");if($("nGames"))$("nGames").onclick=()=>exam?leaveExam({v:"games"}):go({v:"games"});w("nComm","comms");w("nTop","top");w("nDash","dash");w("nUp","signup");w("nIn","login");
 }
-function go(v){view=v;render();scrollTo({top:0})}
+function go(v){if(v.v==="games"){location.href="games.html";return}view=v;render();scrollTo({top:0})}
 
 function onboard(){
   let a=null;
