@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exam Challenge</title>
+<meta name="description" content="18 subjects, 15 levels each. Every level is a 15-question exam. How far can you climb?">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--deep:#0f1218;--deep2:#1a1f29;--deep3:#262d3b;--line:#303746;--sel:#22304f;--cream:#f5f7fa;--ink:#0f1218;--soft:#a4adbd;--coral:#3a6cf0;--gold:#e8c36a;--sun:#e8c36a;--mint:#2ec4a6;--sky:#4cc9f0;--bad:#e5484d}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--deep);color:var(--cream);font:16px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,sans-serif;line-height:1.05;margin:0;font-weight:600}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--deep2);position:sticky;top:0;z-index:5}
+header .in{max-width:1140px;margin:auto;display:flex;align-items:center;gap:12px;padding:10px max(16px,4vw);flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;background:none;border:0;padding:0}
+.logo b{font:600 25px/1 Outfit,sans-serif;letter-spacing:.3px}
+.logo b span{color:var(--sun)}
+header nav{margin-inline-start:auto;display:flex;gap:8px;flex-wrap:wrap}
+.pill{border:0;background:rgb(240 242 247/.1);border-radius:999px;padding:8px 16px;font-weight:500;min-height:44px;display:inline-flex;align-items:center;gap:8px}
+.pill:hover{background:rgb(240 242 247/.18)}
+.pill.on{background:var(--cream);color:var(--ink)}
+</style>
+<header><div class="in">
+  <button class="logo" id="home" aria-label="Exam Challenge home">
+    <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="11" fill="#2f6bff"/><rect x="2" y="2" width="36" height="18" rx="11" fill="#5c8dff"/><path d="M11 21l6 6 12-13" fill="none" stroke="#f4f5f7" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <b>Exam <span>Challenge</span></b>
+  </button>
+  <nav id="nav"></nav>
+</div></header>
+
+<style>
+main{max-width:1140px;margin:auto;padding:28px max(16px,4vw) 72px}
+.load{padding:90px 0;text-align:center;font-weight:500;opacity:.8}
+.btn{border:0;background:var(--coral);color:#fff;border-radius:16px;padding:13px 24px;font-weight:600;font-size:17px;min-height:50px;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px)}
+.btn.coral{background:var(--gold);color:var(--ink)}
+.btn.ghost{background:rgb(240 242 247/.12);color:var(--cream);box-shadow:none}
+.card{background:var(--cream);color:var(--ink);border-radius:24px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.msg{font:600 clamp(22px,3.2vw,30px)/1.2 Outfit,sans-serif;margin:0}
+.tag{display:inline-block;border-radius:999px;padding:3px 11px;font-size:13px;font-weight:600;background:rgb(16 17 20/.1)}
+.tag.prem{background:var(--ink);color:var(--sun)}
+.ic{display:grid;place-items:center;border-radius:50%;background:rgb(255 255 255/.92);flex:none}
+.ic svg{width:58%;height:58%}
+.chip{display:inline-flex;align-items:center;gap:8px;background:rgb(240 242 247/.1);border-radius:14px;padding:10px 14px;font-weight:500}
+.chip b{font:600 22px/1 Outfit,sans-serif;color:var(--sun)}
+.wb{padding:18px 22px;margin-bottom:20px;background:var(--gold);color:var(--ink);border-radius:22px}
+</style>
+<main id="app"><p class="load">Loading…</p></main>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:32px;align-items:center}
+.hero h1{font-size:clamp(40px,6.4vw,64px);margin-bottom:14px}
+.hero h1 span{color:var(--sun)}
+.hero p{font-size:17px;max-width:56ch;opacity:.9;margin:0 0 22px}
+.collage{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:460px}
+.collage div{aspect-ratio:1;border-radius:22px;display:grid;place-items:center}
+.collage div:nth-child(odd){transform:rotate(-4deg)}.collage div:nth-child(even){transform:rotate(3deg) translateY(8px)}
+.collage svg{width:48%;height:48%}
+.form{padding:26px;display:grid;gap:18px}
+.form h2{font-size:30px}
+.form label{font-weight:600;display:block;margin-bottom:8px}
+.form input{width:100%;font:inherit;font-size:17px;padding:13px 16px;border:2px solid #d8dbe2;border-radius:14px;background:#fff;color:var(--ink)}
+.avs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.avs button,.ages button{border:2px solid #d8dbe2;border-radius:16px;background:#fff;padding:8px;min-height:58px;display:grid;place-items:center;color:var(--ink)}
+.avs button[aria-pressed=true],.ages button[aria-pressed=true]{border-color:var(--coral);background:#e1e9ff;box-shadow:inset 0 0 0 2px var(--coral)}
+.ages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ages button{font-weight:600;line-height:1.2}
+.ages small{display:block;font-weight:600;color:var(--soft)}
+.fine{font-size:14px;color:var(--soft);margin:8px 0 0}
+@media(max-width:780px){.hero{grid-template-columns:1fr}.collage{max-width:340px}}
+</style>
+
+<style>
+.greet{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.greet h1{font-size:clamp(34px,5vw,50px)}
+.greet p{margin:6px 0 0;opacity:.85}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+.cat{border:0;text-align:start;padding:18px;border-radius:24px;display:grid;gap:10px;align-content:start;min-height:190px;color:var(--ink);transition:transform .12s}
+.cat:hover{transform:translateY(-3px)}
+.cat .ic{width:54px;height:54px}
+.cat h3{font-size:23px}
+.cat .t{font-size:14px;line-height:1.35;opacity:.8}
+.cat.soon{background:var(--deep2)!important;color:var(--cream);box-shadow:none}
+.cat.soon .ic{background:var(--deep3)}
+.cat.soon .tag{background:rgb(240 242 247/.1);color:rgb(240 242 247/.75)}
+.bar{height:10px;border-radius:99px;background:rgb(16 17 20/.15);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink);border-radius:99px}
+.cat .meta{display:flex;justify-content:space-between;font-weight:600;font-size:14px}
+</style>
+
+<style>
+.band{border-radius:28px;padding:24px;color:var(--ink);display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-bottom:22px}
+.band .ic{width:84px;height:84px}
+.band h1{font-size:clamp(34px,5vw,52px)}
+.band p{margin:4px 0 0;font-weight:600}
+.back{margin-bottom:16px}
+.path{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:26px 8px;padding:26px 14px;background:var(--deep2);border-radius:28px;position:relative}
+.lv{display:grid;justify-items:center;gap:6px;text-align:center;background:none;border:0;padding:0;position:relative}
+.lv .o{width:clamp(56px,9.5vw,80px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font:600 clamp(24px,3.4vw,32px)/1 Outfit,sans-serif;background:var(--deep3);color:rgb(240 242 247/.55);border:3px dashed rgb(240 242 247/.25)}
+.lv.done .o{background:var(--mint);color:var(--ink);border:0}
+.lv.open .o{background:var(--coral);color:#fff;border:0;animation:bob 1.8s ease-in-out infinite}
+.lv small{font-weight:500;font-size:13px;opacity:.85}
+.lv .tag{background:var(--ink);color:var(--sun)}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.how{margin-top:18px;padding:18px 22px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.how div b{display:block;font:600 30px/1 Outfit,sans-serif;color:var(--coral)}
+@media(max-width:640px){.how{grid-template-columns:1fr}}
+</style>
+
+<style>
+.exam{max-width:780px;margin:auto}
+.prog{display:flex;justify-content:space-between;gap:10px;font-weight:500;flex-wrap:wrap;align-items:center}
+.tally{display:flex;gap:10px}
+.tally span{border-radius:999px;padding:4px 12px;font-weight:600}
+.tally .g{background:var(--mint);color:var(--ink)}.tally .r{background:var(--bad);color:#fff}
+.dots{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:5px;margin:14px 0 20px}
+.dots i{height:10px;border-radius:99px;background:rgb(240 242 247/.15)}
+.dots i.ok{background:var(--mint)}.dots i.bad{background:var(--bad)}.dots i.now{background:var(--sun)}
+.q{padding:clamp(20px,4vw,34px)}
+.q .num{font-weight:600;color:var(--coral)}
+.q h2{font-size:clamp(25px,3.8vw,34px);margin:8px 0 22px;line-height:1.2}
+.opts{display:grid;gap:12px}
+.timer{display:flex;align-items:center;gap:12px;margin:10px 0 2px}
+.timer .tb{flex:1;height:12px;border-radius:99px;background:#d8dbe2;overflow:hidden}
+.timer .tb i{display:block;height:100%;width:100%;background:var(--mint);border-radius:99px;transform-origin:left;transition:background .3s}
+.timer .tb i.low{background:var(--coral)}
+.timer span{font:600 20px/1 Outfit,sans-serif;min-width:48px;text-align:end}
+.pts{display:inline-block;margin-inline-start:8px;background:var(--ink);color:var(--sun);border-radius:999px;padding:2px 10px;font:600 15px/1.4 Outfit,sans-serif;vertical-align:middle}
+.stars{display:flex;gap:6px;justify-content:center;margin:10px 0 4px}
+.stars svg{width:38px;height:38px}
+.lv .st{display:flex;gap:1px}.lv .st svg{width:14px;height:14px}
+.opt{text-align:start;border:2px solid #d8dbe2;border-radius:18px;background:#fff;color:var(--ink);padding:14px 16px;font-weight:500;font-size:17px;min-height:60px;display:flex;gap:14px;align-items:center;transition:transform .08s,border-color .1s}
+.opt:hover:not([disabled]){border-color:var(--ink);transform:translateX(3px)}
+.opt .k{font:600 19px/1 Outfit,sans-serif;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;flex:none;color:var(--ink)}
+.opt:nth-child(1) .k{background:var(--coral);color:#fff}.opt:nth-child(2) .k{background:var(--sun)}.opt:nth-child(3) .k{background:var(--mint)}.opt:nth-child(4) .k{background:var(--sky)}
+.opt.right{background:var(--mint);border-color:var(--mint)}
+.opt.wrong{background:var(--bad);border-color:var(--bad);color:#fff}
+.opt.right .k,.opt.wrong .k{background:#fff;color:var(--ink)}
+.opt[disabled]{cursor:default}
+.opt.dim{opacity:.5}
+.ex{margin-top:18px;padding:16px 18px;border-radius:18px;background:#eceef2;font-weight:500}
+.ex b{display:block;font:600 22px/1.2 Outfit,sans-serif;margin-bottom:4px}
+.ex.ok b{color:#178a73}.ex.no b{color:#d63445}
+</style>
+
+<style>
+.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:24px;align-items:start}
+.score{padding:28px;text-align:center;border-radius:28px;color:var(--ink)}
+.score.pass{background:var(--mint)}
+.score.fail{background:var(--cream)}
+.score .big{font:600 clamp(72px,13vw,116px)/1 Outfit,sans-serif}
+.score .msg{margin-top:12px}
+.miss{padding:22px 24px}
+.miss h2{font-size:28px}
+.miss ol{padding-inline-start:22px;margin:12px 0 0}
+.miss li{margin-bottom:14px}
+.miss .a{color:#178a73;font-weight:600}
+.miss .e{color:var(--soft)}
+.ad{margin-top:16px;border:2px dashed rgb(240 242 247/.35);border-radius:20px;padding:20px;text-align:center;font-weight:500;opacity:.8}
+@media(max-width:780px){.res{grid-template-columns:1fr}}
+</style>
+
+<style>
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;margin:18px 0 26px}
+.stats div{padding:18px;border-radius:22px;color:var(--ink)}
+.stats b{font:600 44px/1 Outfit,sans-serif;display:block}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.ach{display:grid;gap:12px;padding:22px}
+.ach h2,.hist h2{font-size:28px}
+.ach{align-content:start}.ach>div{display:flex;gap:12px;align-items:center;line-height:1.35}
+.ach .off{opacity:.38}
+.medal{width:46px;height:46px;flex:none}
+.hist{padding:22px}
+.hist table{width:100%;border-collapse:collapse;margin-top:6px}
+.hist td,.hist th{padding:9px 6px;border-bottom:1px solid #d8dbe2;text-align:start}
+.hist th{font-size:14px;color:var(--soft)}
+@media(max-width:780px){.two{grid-template-columns:1fr}}
+.err{color:#ff9a9d;font-weight:500;margin:0}.fine a{color:#8fb0ff}
+.form select{width:100%;font:inherit;font-size:17px;padding:13px 12px;border:1px solid var(--line);border-radius:14px;background:var(--deep);color:var(--cream)}
+.dob{display:grid;grid-template-columns:1fr 1.4fr 1.1fr;gap:8px}.lnk{background:none;border:0;padding:6px 0;color:#8fb0ff;text-decoration:underline;text-align:start}
+.auth{max-width:460px;margin:auto}.phr{display:flex;gap:16px;align-items:center}.ph{width:84px;height:84px;border-radius:50%;object-fit:cover;background:var(--deep3);display:grid;place-items:center;flex:none;overflow:hidden}.ph img{width:100%;height:100%;object-fit:cover}
+.phr input[type=file]{position:absolute;width:1px;height:1px;opacity:0}.up{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:12px;background:var(--deep3);cursor:pointer;font-weight:500}.up:focus-within{outline:3px solid var(--sun)}
+.lb{display:grid;gap:8px;margin-top:12px}.lb>div{display:grid;grid-template-columns:34px 40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 12px;border:1px solid var(--line);border-radius:14px;background:var(--deep)}.lb .me{border-color:var(--coral);background:var(--sel)}.lb .pic{width:40px;height:40px;border-radius:50%;overflow:hidden;display:grid;place-items:center}.lb .pic img{width:100%;height:100%;object-fit:cover}.lb .who{display:flex;gap:8px;align-items:center}.lb small{display:block;color:var(--soft)}.lb b.p{color:var(--gold)}
+button[disabled]{opacity:.6}.opt[disabled]{opacity:1}.opt.dim{opacity:.5}
+.dlg{position:fixed;inset:0;background:rgb(0 0 0/.7);display:grid;place-items:center;padding:16px;z-index:9}
+.dlg .card{max-width:430px;padding:24px;display:grid;gap:14px}
+.dlg h3{font-size:26px}
+.dlg p{margin:0;color:var(--soft)}
+</style>
+
+<style>
+.nt{line-height:1.15;text-align:start}.nt small{display:block;font-size:13px;font-weight:600;opacity:.8}
+.stat{padding:22px;margin-top:18px}
+.stat h2{font-size:28px}.stat h3{font-size:22px;margin-top:22px}.stat p{margin:4px 0 0;color:var(--soft)}
+.ladder{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:16px;text-align:center}
+.ladder div{display:grid;justify-items:center;align-content:start;gap:4px;padding:12px 4px;border-radius:18px;line-height:1.2;font-size:14px}
+.ladder .me{background:#dbe5ff}.ladder .off svg{opacity:.35}
+.ladder small{color:var(--soft);font-size:13px}
+.coll{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.coll button{border:2px solid #d8dbe2;background:#fff;border-radius:18px;padding:10px 14px;display:flex;gap:10px;align-items:center;text-align:start;font-weight:500;line-height:1.2}
+.coll button.on{border-color:var(--coral);background:#e1e9ff}
+.coll small{display:block;color:var(--soft);font-weight:600;font-size:13px}
+.feat{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.ages button.lk{color:var(--soft);background:#eceef2}
+.fil{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.cm{border:0;text-align:start;border-radius:24px;padding:20px;background:var(--deep2);color:var(--cream);display:grid;gap:10px;align-content:start}
+.cm:hover{background:var(--deep3)}
+.cm .top{display:flex;gap:14px;align-items:center}.cm h3{font-size:23px}
+.cm .em{width:56px;height:56px;border-radius:18px;flex:none;display:grid;place-items:center}
+.cm .em svg{width:60%;height:60%}.cm small{font-size:14px;opacity:.8}
+.cm .in{color:var(--sun);font-weight:600;font-size:14px}
+.subs{display:grid;gap:10px;margin-top:14px}
+.subs button{border:0;border-radius:18px;padding:14px 16px;display:flex;gap:14px;align-items:center;color:var(--ink);text-align:start;font-weight:600}
+.subs .ic{width:42px;height:42px}.subs span:last-child{margin-inline-start:auto;font-size:14px}
+.rooms{list-style:none;padding:0;margin:12px 0 0}.rooms li{padding:11px 0;border-top:1px solid #d8dbe2;font-weight:500}
+@media(max-width:640px){.lv .tag{font-size:11px;padding:2px 6px}.ladder{grid-template-columns:repeat(3,minmax(0,1fr))}header nav{margin:0;width:100%}header .pill{padding:8px 12px;font-size:15px}}
+</style>
+
+<style>
+/* Look: graphite, blue, fine gold */
+.card,.cat,.band,.cm,.stats div,.path,.chip,.wb,.score.fail{background:var(--deep2);color:var(--cream);border:1px solid var(--line)}
+.wb{border-color:var(--gold)}
+.btn{border-radius:12px;font-weight:600}.btn:active{transform:translateY(1px)}
+.cat,.cm{border-radius:18px;transition:background .12s,border-color .12s}.cat:hover,.cm:hover{background:var(--deep3);border-color:#4a5368;transform:none}
+.card,.band,.path,.score{border-radius:20px}
+.ic,.cm .em,.collage div{background:var(--deep3)}.collage div{background:var(--deep2);border:1px solid var(--line)}
+.collage div:nth-child(n){transform:none}
+.bar,.timer .tb{background:var(--deep3)}.bar i,.timer .tb i{background:var(--coral)}.timer .tb i.low{background:var(--gold)}
+.cat.soon{opacity:.6}
+.form input,.avs button,.ages button,.coll button,.opt,.subs button{background:var(--deep);color:var(--cream);border:1px solid var(--line)}
+.avs button[aria-pressed=true],.ages button[aria-pressed=true],.coll button.on{background:var(--sel);border-color:var(--coral);box-shadow:none}
+.ages button.lk{background:var(--deep2);color:var(--soft)}
+.ladder .me{background:var(--sel)}
+.opt:hover:not([disabled]){border-color:var(--cream);transform:none}
+.opt:nth-child(n) .k{background:var(--deep3);color:var(--gold)}
+.opt.right{background:var(--mint);border-color:var(--mint);color:var(--ink)}.opt.wrong{background:var(--bad);border-color:var(--bad);color:#fff}
+.opt.right .k,.opt.wrong .k{background:#fff;color:var(--ink)}
+.q .num{color:#8fb0ff}.how div b,.stats b{color:var(--gold)}
+.ex{background:var(--deep3)}.ex.ok b,.miss .a{color:#5fdcc3}.ex.no b{color:#ff9a9d}
+.hist td,.hist th,.rooms li{border-color:var(--line)}
+.lv .o{border-width:1.5px}.lv.open .o{box-shadow:0 0 0 6px rgb(58 108 240/.25)}
+.dlg{background:rgb(0 0 0/.65)}.tag{background:var(--deep3)}
+</style>
+
+<script src="supabase.js"></script>
+<script src="config.js"></script>
+<script>
+{
+const sb=supabase.createClient(CONFIG.url,CONFIG.key);
+const COL=["#6a93ff","#e8c36a","#cdd3df","#93b8ff","#f0d79a","#aab6cc"];
+const IC={
+"Plane":"M12 2.5c1 0 1.6 1.2 1.6 2.6V9l7.4 4.6v2l-7.4-2.200v4.400l2.400 1.800v1.700L12 20.300l-4 1.200v-1.700l2.400-1.800v-4.400L3 15.600v-2L10.400 9V5.100c0-1.400.6-2.600 1.600-2.600z",
+"Mathematics":"M6 4v6M3 7h6M15 7h6M4 15l4 4M8 15l-4 4M15 15.5h6M15 19.5h6",
+"Geometry":"M3 20L11 6l8 14zM17 3.5a3 3 0 1 0 .01 0",
+"Geography":"M12 3a9 9 0 1 0 .01 0M3 12h18M12 3c3.5 3.5 3.5 14.5 0 18M12 3c-3.5 3.5-3.5 14.5 0 18",
+"Physics":"M13 2L5 14h6l-1 8 8-12h-6z",
+"Chemistry":"M9 3h6M10 3v6l-5 10a1 1 0 0 0 1 2h12a1 1 0 0 0 1-2l-5-10V3M7.5 15h9",
+"Biology":"M5 19c0-9 6-14 15-14 0 9-5 15-14 15zM5 19l8-8",
+"World History":"M4 20h16M6 20V10M10 20V10M14 20V10M18 20V10M3 10l9-6 9 6z",
+"English":"M3 19l4.5-12L12 19M4.7 15h5.6M17.5 12a2.6 2.6 0 1 0 .01 0M20 9.5V19",
+"Literature":"M4 5c3-1 6-1 8 1v14c-2-2-5-2-8-1zM20 5c-3-1-6-1-8 1v14c2-2 5-2 8-1z",
+"Astronomy":"M12 7a5 5 0 1 0 .01 0M2.5 16c-.8-2 18-9 19-7",
+"Computer Science":"M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16",
+"General Knowledge":"M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z",
+"Economics":"M12 4c4 0 7 1.3 7 3s-3 3-7 3-7-1.3-7-3 3-3 7-3zM5 7v5c0 1.7 3 3 7 3s7-1.3 7-3V7M5 12v5c0 1.7 3 3 7 3s7-1.3 7-3v-5",
+"Political Science":"M4 20h16M6 20v-7M10 20v-7M14 20v-7M18 20v-7M4 13h16M7 13a5 5 0 0 1 10 0M12 4v4",
+"Environmental Science":"M12 3c4 5 7 8 7 12a7 7 0 0 1-14 0c0-4 3-7 7-12zM9 15a3 3 0 0 0 3 3",
+"Anatomy":"M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11zM4 12h4l2-3 3 6 2-3h5",
+"Engineering":"M12 8.5a3.5 3.5 0 1 0 .01 0M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1",
+"Statistics":"M4 20h16M7 20v-6M12 20V8M17 20V11"};
+const icon=(name,col)=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[name]}" fill="none" stroke="${col||"#e8c36a"}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const CATS=[
+["Mathematics","Arithmetic, equations, algebra","mathematics"],["Geometry","Angles, shapes, area, volume","geometry"],["Geography","Countries, capitals, maps","geography"],["Physics","Forces, motion, energy","physics"],["Chemistry","Elements, compounds, reactions","chemistry"],["Biology","Cells, genetics, organisms","biology"],["World History","Civilisations and historical events","world-history"],["English","Grammar and vocabulary","english"],["Literature","Authors, books and poetry","literature"],["Astronomy","Space, planets and stars","astronomy"],["Computer Science","Coding, algorithms and computing","computer-science"],["General Knowledge","Science, culture and discoveries","general-knowledge"],["Economics","Finance, markets and economics","economics"],["Political Science","Governments and political systems","political-science"],["Environmental Science","Climate and ecosystems","environmental-science"],["Anatomy","Human body and organs","anatomy"],["Engineering","Mechanics and design","engineering"],["Statistics","Probability and data analysis","statistics"]
+].map(([name,topic,file],i)=>({no:i+1,name,topic,file,col:COL[i%6]}));
+const AGES={junior:"Junior (6–12)",teen:"Teen (13–17)",adult:"Adult (18+)"};
+const LEVELS=15; // levels per category: raise this when new levels are added
+const TOTAL=LEVELS*CATS.length;
+const FREE_MAX=7, PER_EXAM=15, BASE=50, BONUS=50;
+const CALC=["Mathematics","Geometry","Statistics","Physics","Engineering","Economics"];
+const LIMIT=no=>(CALC.includes(CATS[no-1].name)?{junior:60,teen:50,adult:45}:{junior:30,teen:25,adult:20})[age()];
+const STAR="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z";
+const stars=(n,cls="")=>[1,2,3].map(i=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${STAR}" fill="${i<=n?"#ffc93c":"#4a5368"}" stroke="#101114" stroke-width="1.2" stroke-linejoin="round"/></svg>`).join("");
+const starsFor=(pass,pts)=>!pass?0:pts>=1200?3:pts>=900?2:1;
+let tick=null;
+const fmtT=s=>s>=60?`${Math.floor(s/60)}:${String(Math.round(s%60)).padStart(2,"0")}`:`${s.toFixed(1)} s`;
+const AV=["#ff6b4a","#ffc93c","#2ec4a6","#4cc9f0","#ff8fab","#ffa66b","#cdd3df","#7bd389"];
+const SH=["M20 4a16 16 0 1 0 .1 0z","M20 4l17 30H3z","M6 6h28v28H6z","M20 3l15 9v16l-15 9-15-9V12z","M20 3l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z","M20 3l17 17-17 17L3 20z","M4 14h32v12H4zM14 4h12v32H14z","M20 36S4 26 4 14a8 8 0 0 1 16-2 8 8 0 0 1 16 2c0 12-16 22-16 22z"];
+const avatar=(i,s=36,cls="")=>`<svg class="${cls}" width="${s}" height="${s}" viewBox="0 0 40 40" aria-hidden="true"><path d="${SH[i%8]}" fill="${AV[i%8]}" stroke="#101114" stroke-width="2" stroke-linejoin="round"/></svg>`;
+
+const MSG={
+welcome:["Welcome to the arena. Every expert started exactly where you are now.","Your first exam starts here. Fifteen questions, one goal: all of them.","New mind, new journey. Let's see what you already know.","The map is wide open. Take the first step."],
+start:["Every expert was once a beginner. Let's make progress.","Fresh questions, fresh chance. Read each one carefully.","Fifteen questions stand between you and the next level.","Slow is smooth, smooth is fast. Take your time.","You know more than you think. Prove it.","New attempt, new questions. Let's go.","Focus on one question at a time. That's all it takes."],
+persist:["Persistence is turning your mistakes into knowledge.","Every attempt has made you sharper. This could be the one.","You've seen these traps before. Now you know them.","The ones who master a subject are the ones who keep coming back."],
+final:["You've come too far to underestimate yourself now.","This is the summit. Bring everything you've learned.","Only a few players ever reach this level. Make it count."],
+firstFail:["You didn't lose. You discovered what you need to learn next.","Not yet is not never. Look at what you missed and come back stronger.","Now you know exactly what to study. That's real progress.","One exam, one lesson. Read the explanations and try again."],
+improving:["Your score went up. You're closing in.","Better than last time. That's what learning looks like.","You're climbing. One more push.","Progress! The perfect score is getting close."],
+repeat:["Persistence is turning your mistakes into knowledge.","Each try teaches you something new. Keep going.","Mastery is built one attempt at a time.","Tough level. That makes passing it worth more.","Take a breath, read the explanations, and go again."],
+perfect:["15 out of 15! That's what mastery looks like.","Flawless. Every single question.","Perfect score. The next level is yours.","Nothing missed. You earned this one."],
+unlocked:["A new level is open. The climb continues.","Next level unlocked. Questions get tougher from here.","You've opened the next challenge. Ready?"],
+back:["Welcome back! Your progress is right where you left it.","Good to see you again. Let's pick up the climb.","You're back. Your next level is waiting."]
+};
+
+const KEY="examchallenge.guest",PEND="examchallenge.pending";
+const blank=()=>({player:null,cats:{},stats:{exams:0,perfects:0,xp:0,days:[],last:0},ach:[],recent:[],usedMsg:[],comms:[],main:"rank",feat:[],title:null});
+let S=blank(), member=null, LM=new Set(), view={v:"arena"}, exam=null, lastWelcome=null, counts={}, signup={};
+const store={get(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const save=()=>{if(!member)store.set(KEY,S)};
+const rpc=async(name,args)=>{const {data,error}=await sb.rpc(name,args);if(error)throw new Error(/fetch|network/i.test(error.message)?"No connection. Please check your internet and try again.":error.message);return data};
+const fixCats=()=>Object.values(S.cats).forEach(p=>{while(p.unlocked<LEVELS&&p.passed.includes(p.unlocked))p.unlocked++});
+async function loadMember(){
+  const pr=await rpc("my_profile");if(!pr)return false;
+  const [pg,cm,h]=await Promise.all([sb.from("progress").select("*"),sb.from("community_members").select("community_id").eq("user_id",pr.id),rpc("my_history")]);
+  if(pg.error||cm.error)throw new Error("Your progress couldn't be loaded. Please reload the page.");
+  const old=member?S:null;S=blank();member=pr;
+  S.player={name:pr.username,av:pr.avatar,age:old?.player.age||pr.age_group,home:pr.age_group,start:pr.start_group};
+  for(const x of pg.data){const c=S.cats[`${x.age_group}-${x.category_id}`]??={unlocked:1,passed:[],tries:{},best:{},bestPts:{},stars:{},lastSet:{}};
+    c.tries[x.level]=x.attempts;c.best[x.level]=x.best_score;c.bestPts[x.level]=x.best_points;c.stars[x.level]=x.stars;if(x.passed_at)c.passed.push(x.level)}
+  fixCats();
+  Object.assign(S.stats,{exams:h.exams,perfects:h.perfects,xp:pr.xp,days:h.days});S.recent=h.recent;S.ach=pr.medals;S.comms=cm.data.map(x=>x.community_id);
+  S.main=pr.main_icon;S.title=pr.title_category;S.feat=pr.featured;S.usedMsg=old?.usedMsg||[];
+  if(pr.photo_path||pr.photo_pending)member.photo=(await photoUrls([pr.photo_pending||pr.photo_path]))[0];
+  return true}
+const photoUrls=async ps=>{if(!ps.length)return[];const {data}=await sb.storage.from("photos").createSignedUrls(ps,3600);return ps.map(p=>data?.find(d=>d.path===p)?.signedUrl||null)};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const app=$("app");
+const age=()=>S.player?.age||"adult";const ck=no=>`${age()}-${no}`;
+const cat=no=>S.cats[ck(no)]||(S.cats[ck(no)]={unlocked:1,passed:[],tries:{},best:{},lastSet:{}});
+const prog=no=>S.cats[ck(no)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const dkey=d=>d.toISOString().slice(0,10);
+const today=()=>dkey(new Date());
+const pick=type=>{const all=MSG[type];let fresh=all.filter(m=>!S.usedMsg.includes(m));if(!fresh.length)fresh=all;const m=fresh[Math.floor(Math.random()*fresh.length)];S.usedMsg=[m,...S.usedMsg.filter(x=>x!==m)].slice(0,24);return m};
+const streak=()=>{const set=new Set(S.stats.days);let n=0;const d=new Date();if(!set.has(today()))d.setUTCDate(d.getUTCDate()-1);while(set.has(dkey(d))){n++;d.setUTCDate(d.getUTCDate()-1)}return n};
+const levelHasQs=(no,l)=>LM.has(`${age()}-${no}-${l}`);
+const ready=no=>Array.from({length:LEVELS},(_,i)=>i+1).some(l=>levelHasQs(no,l));
+const guestOpen=l=>l===1||(age()==="junior"&&l<=FREE_MAX);
+const passedTotal=()=>CATS.reduce((n,c)=>n+(prog(c.no)?.passed.length||0),0);
+
+const ACH=[["first","First Steps","Pass your first level"],["perfectStart","Perfect Start","Get 15/15 on your first attempt at a level"],["persist","Persistent Mind","Pass a level after multiple attempts"],["explorer","Category Explorer","Unlock Level 5 in a category"],["expert","Subject Master","Pass Level 15 in a category"],["champion","Knowledge Champion","Pass Level 15 in all 18 categories"],["fire","On Fire","Play 7 days in a row"],["lightning","Lightning Mind","Pass a level with three stars"],["allround","All-Rounder","Pass Level 1 in all 18 categories"]];
+const award=id=>{if(!S.ach.includes(id)){S.ach.push(id);return ACH.find(a=>a[0]===id)[1]}return null};
+const MG=["M17 36V20M17 21h12l-3 4 3 4H17","M23 20l2.6 5.2 5.8.8-4.2 4 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4 5.8-.8z","M30 25a8 8 0 1 0 1 5M31 20v6h-6","M23 19a9 9 0 1 0 .01 0M27 24l-2.5 5.5-5.5 2.5 2.5-5.5z","M13 26l10-5 10 5-10 5zM17 28.5v5c3 2.5 9 2.5 12 0v-5","M15 34h16M15 31l-2-9 6 4 4-7 4 7 6-4-2 9z","M23 18c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 2.5-6.5 1.5.8 2.3 2 2.5 3.5 1.5-2 1.8-5 1-8z","M25 17l-8 12h5.5l-1.5 10 8-12.5h-5.5z","M23 19a9 9 0 1 0 .01 0M14 28h18M23 19c4 4 4 14 0 18M23 19c-4 4-4 14 0 18"];
+const MC=["#8fd6b4","#ffc93c","#c9a8f5","#7fd8e8","#f59ab5","#e9b53a","#ff9a5c","#6a9dff","#cdd3df"];
+const medal=(i,on,s=46)=>`<svg class="medal" style="width:${s}px;height:${s}px" viewBox="0 0 46 46" aria-hidden="true"><path d="M14 2h7l4 12h-7zM32 2h-7l-4 12h7z" fill="${on?"#2f6bff":"#b3b8c2"}"/><circle cx="23" cy="28" r="16" fill="${on?MC[i]:"#c5cce2"}" stroke="#101114" stroke-width="1.5"/><path d="${MG[i]}" fill="none" stroke="#101114" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+const GROUPS=["junior","teen","adult"], GATE=FREE_MAX;
+const home=()=>S.player?.home||"adult";
+const gateCount=g=>CATS.reduce((n,c)=>n+(S.cats[`${g}-${c.no}`]?.passed||[]).filter(l=>l<=GATE).length,0);
+const canUse=g=>{if(!member)return true;const h=GROUPS.indexOf(home()),i=GROUPS.indexOf(g);for(let k=h;k<i;k++)if(gateCount(GROUPS[k])<GATE*18)return false;return true};
+const rankGroups=()=>GROUPS.slice(GROUPS.indexOf(S.player?.start||home()));
+const catPassed=no=>Math.max(...rankGroups().map(g=>S.cats[`${g}-${no}`]?.passed.length||0));
+const rankPoints=()=>Math.max(...rankGroups().map(g=>CATS.reduce((n,c)=>n+(S.cats[`${g}-${c.no}`]?.passed.length||0),0)));
+const RANKS=[["Knowledge Seeker",0,"#9fb0d6"],["Apprentice",5,"#38d6f0"],["Scholar",25,"#5c9bff"],["Expert",60,"#a78bfa"],["Master",120,"#ff8fd0"],["Grandmaster",270,"#ffc93c"]];
+const rankNo=()=>RANKS.reduce((k,x,i)=>rankPoints()>=x[1]?i:k,0);
+const RG=['<circle cx="24" cy="25" r="5" fill="#fff"/>','<path d="M14 29l10-9 10 9" class="k"/>','<path d="M14 25l10-9 10 9M14 34l10-9 10 9" class="k"/>','<path d="M24 13l3.5 7.5 8 1-6 5.5 1.600 8L24 31l-7.100 4 1.600-8-6-5.5 8-1z" fill="#fff"/>','<path d="M24 11l3 6.5 7 .8-5.2 4.700 1.400 7L24 26.5 17.800 30l1.400-7-5.2-4.700 7-.8z" fill="#fff"/><path d="M15 34l9 4 9-4" class="k"/>','<path d="M13 32l-2-14 7 6 6-11 6 11 7-6-2 14z" fill="#fff"/><path d="M14 37h20" class="k"/>'];
+const rankSvg=(i,s=48)=>`<svg width="${s}" height="${s}" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 2l19 8v15c0 11-8 17-19 21C13 42 5 36 5 25V10z" fill="${RANKS[i][2]}"/><path d="M24 7l14 6v12c0 8-6 13-14 16.5C16 38 10 33 10 25V13z" fill="#1b1d23"/>${RG[i].replaceAll('class="k"','fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"')}</svg>`;
+const TITLES=[[15,"Champion"],[10,"Elite"],[5,"Challenger"],[1,"Rookie"]];
+const titleFor=(no,n)=>{const t=TITLES.find(t=>n>=t[0]);return t&&no?`${CATS[no-1].name} ${t[1]}`:null};
+const subTitle=no=>titleFor(no,catPassed(no));
+const myTitle=()=>{if(S.title&&catPassed(S.title)>0)return subTitle(S.title);const b=CATS.reduce((m,c)=>catPassed(c.no)>catPassed(m)?c.no:m,1);return subTitle(b)||RANKS[rankNo()][0]};
+const subSvg=(no,s=48,lv=catPassed(no))=>{const n=4-TITLES.findIndex(t=>lv>=t[0]);return `<svg width="${s}" height="${s}" viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="1" width="42" height="38" rx="12" fill="${CATS[no-1].col}"/><g transform="translate(12 8)"><path d="${IC[CATS[no-1].name]}" fill="none" stroke="#101114" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g>${Array.from({length:n},(_,i)=>`<circle cx="${24+(i-(n-1)/2)*9}" cy="43" r="3.5" fill="#ffc93c"/>`).join("")}</svg>`};
+const statusItems=()=>[{id:"rank",name:RANKS[rankNo()][0],kind:"Academic rank",svg:z=>rankSvg(rankNo(),z)},
+  ...CATS.filter(c=>catPassed(c.no)>0).map(c=>({id:"s"+c.no,name:subTitle(c.no),kind:"Subject title",svg:z=>subSvg(c.no,z)})),
+  ...ACH.map((a,i)=>({id:"a-"+a[0],on:S.ach.includes(a[0]),name:a[1],kind:"Achievement",svg:z=>medal(i,true,z)})).filter(x=>x.on)];
+const mainItem=()=>{const l=statusItems();return l.find(x=>x.id===S.main)||l[0]};
+
+const CT=["Schools and education","Enthusiasts","Nerds' corner","Creative","Competitive minds","Lifestyle and exploration"];
+const COMMS=[
+["study","Study Circle",0,"For students and parents preparing for school exams and building strong basics.",[1,8,4],["Exam preparation","Homework questions","Study tips"],"Literature"],
+["teachers","Teachers' Lounge",0,"For teachers and tutors who want to share ways of explaining difficult ideas.",[8,1,12],["Lesson ideas","Explaining it simply","Classroom quizzes"],"Political Science"],
+["aviation","Aviation Enthusiasts",1,"Aircraft, airports, routes and the engineering that keeps it all in the air.",[17,4,3],["Aircraft identification","Aviation history","Aircraft engineering"],"Plane"],
+["stars","Stargazers",1,"Planets, stars, telescopes and space missions.",[10,4],["Tonight's sky","Space missions","Telescope talk"],"Astronomy"],
+["nature","Nature and Wildlife",1,"Animals, plants, ecosystems and how to protect them.",[6,15],["Wildlife spotting","Plant life","Climate and conservation"],"Environmental Science"],
+["history","History Buffs",1,"Civilisations, turning points and the people behind them.",[7,14],["Ancient worlds","Modern history","Maps and empires"],"World History"],
+["puzzles","Maths and Puzzles",2,"For people who enjoy a problem more than its answer.",[1,2,18],["Problem of the week","Geometry corner","Probability puzzles"],"Geometry"],
+["code","Coders' Corner",2,"Programming, algorithms and how computers really work.",[11,1],["Learning to code","Algorithms","Hardware"],"Computer Science"],
+["books","Book Club",3,"Novels, poetry, authors and the craft of writing.",[9,8],["Reading now","Poetry","Writers' desk"],"Literature"],
+["champions","Quiz Champions",4,"For trivia fans chasing perfect scores across every subject.",[12,3,7],["Strategy","Weekly quiz","Team up"],"Statistics"],
+["money","Markets and Money",4,"Economics, business and the numbers behind the news.",[13,18],["Economics explained","Business stories","Reading data"],"Economics"],
+["travel","World Travellers",5,"Countries, capitals, cultures and places worth knowing.",[3,7],["Places to know","Languages and culture","Landmarks"],"Geography"]
+].map(([id,name,type,about,subs,rooms,ic],i)=>({id,name,type,about,subs,rooms,ic,col:COL[i%6]}));
+const joined=id=>S.comms.includes(id);
+const askSignup=t=>modal(`<h3>${t}</h3><p>Create a free account to continue. It takes a minute.</p><div class="row"><button class="btn" id="gs">Create account</button><button class="btn ghost" id="gl">Log in</button></div>`,()=>{$("gs").onclick=()=>{closeModal();go({v:"signup"})};$("gl").onclick=()=>{closeModal();go({v:"login"})}});
+const oops=e=>modal(`<h3>Something went wrong</h3><p>${esc(e.message)}</p>`);
+const toggleComm=async id=>{if(!member)return askSignup("Join communities");
+  const q=sb.from("community_members"),{error}=joined(id)?await q.delete().eq("community_id",id).eq("user_id",member.id):await q.insert({community_id:id,user_id:member.id});
+  if(error)return oops(error);counts[id]=(counts[id]||0)+(joined(id)?-1:1);S.comms=joined(id)?S.comms.filter(x=>x!==id):[...S.comms,id];render()};
+async function drawBoard(el,community){
+  if(!member){el.innerHTML=`<p style="color:var(--soft)">Create an account to see the leaderboard.</p>`;return}
+  el.innerHTML=`<p style="color:var(--soft)">Loading…</p>`;
+  try{const rows=await rpc("leaderboard",{p_community:community});const ph=await photoUrls([...new Set(rows.map(x=>x.photo_path).filter(Boolean))]),paths=[...new Set(rows.map(x=>x.photo_path).filter(Boolean))];
+    const ic=x=>{if(/^s\d+$/.test(x.main_icon)&&x.icon_levels>0)return subSvg(+x.main_icon.slice(1),26,x.icon_levels);const a=ACH.findIndex(a=>"a-"+a[0]===x.main_icon);if(a>=0)return medal(a,true,28);return rankSvg(RANKS.reduce((k,q,i)=>x.levels_passed>=q[1]?i:k,0),26)};
+    el.innerHTML=rows.length?rows.map(x=>{const u=x.photo_path&&ph[paths.indexOf(x.photo_path)];return `<div class="${x.username===member.username?"me":""}"><b>${x.place}</b><span class="pic">${u?`<img src="${esc(u)}" alt="">`:avatar(x.avatar,34)}</span><span class="who">${ic(x)}<span><b>${esc(x.username)}</b><small>${esc(titleFor(x.title_category,x.title_levels)||RANKS[0][0])}</small></span></span><b class="p">${x.xp.toLocaleString()} XP</b></div>`}).join(""):`<p style="color:var(--soft)">Nobody here yet. Be the first.</p>`;
+  }catch(e){el.innerHTML=`<p class="err">${esc(e.message)}</p>`}}
+function top(){app.innerHTML=`<div class="greet"><div><h1>Leaderboard</h1><p>The top 100 players by XP.</p></div></div><div class="lb" id="lb"></div>`;drawBoard($("lb"),null)}
+let cfil="all";
+function comms(){
+  const list=COMMS.filter(c=>cfil==="all"||(cfil==="mine"?joined(c.id):c.type===+cfil));
+  app.innerHTML=`<div class="greet"><div><h1>Communities</h1><p>Find people who love what you love. Join as many as you like.</p></div></div>
+  <div class="fil" id="fil">${[["all","All"],["mine",`Joined (${S.comms.length})`],...CT.map((t,i)=>[String(i),t])].map(([k,n])=>`<button class="pill ${k===cfil?"on":""}" data-k="${k}" aria-pressed="${k===cfil}">${n}</button>`).join("")}</div>
+  <div class="cg" id="cg">${list.map(c=>`<button class="cm" data-id="${c.id}"><span class="top"><span class="em">${icon(c.ic)}</span><span><h3>${c.name}</h3><small>${CT[c.type]} · ${counts[c.id]||0} member${counts[c.id]===1?"":"s"}</small></span></span><span>${c.about}</span>${joined(c.id)?`<span class="in">✓ Joined</span>`:""}</button>`).join("")||`<p>You haven't joined a community yet. Choose All to see them.</p>`}</div>`;
+  $("fil").onclick=e=>{const b=e.target.closest("button");if(b){cfil=b.dataset.k;render()}};
+  $("cg").onclick=e=>{const b=e.target.closest(".cm");if(b)go({v:"comm",id:b.dataset.id})};
+}
+function comm(){
+  const c=COMMS.find(x=>x.id===view.id),j=joined(c.id);
+  app.innerHTML=`<button class="pill back" id="back">‹ All communities</button>
+  <div class="band"><span class="ic">${icon(c.ic)}</span><div style="flex:1 1 260px"><h1>${c.name}</h1><p>${c.about}</p></div><button class="btn ${j?"coral":""}" id="jn">${j?"Leave community":"Join community"}</button></div>
+  <div class="two"><div class="card hist"><h2>Challenges for this community</h2><p style="margin:4px 0 0;color:var(--soft)">Levels you pass here count towards your rank.</p>
+    <div class="subs" id="subs">${c.subs.map(n=>`<button data-no="${n}"><span class="ic">${icon(CATS[n-1].name)}</span><span>${CATS[n-1].name}</span><span>${prog(n)?.passed.length||0}/${LEVELS} levels</span></button>`).join("")}</div></div>
+   <div class="card hist"><h2>Rooms</h2><p style="margin:4px 0 0;color:var(--soft)">Rooms are planned for a later release. These will open first:</p><ul class="rooms">${c.rooms.map(x=>`<li>${x}</li>`).join("")}</ul></div></div>
+  <div class="card hist" style="margin-top:18px"><h2>Community leaderboard</h2><div class="lb" id="lb"></div></div>`;drawBoard($("lb"),c.id);
+  $("back").onclick=()=>go({v:"comms"});$("jn").onclick=()=>toggleComm(c.id);
+  $("subs").onclick=e=>{const b=e.target.closest("button");if(!b)return;const no=+b.dataset.no;if(!ready(no))return modal(`<h3>Coming soon</h3><p>Questions for this subject are being written.</p>`);go({v:"cat",no})};
+}
+function statusCard(){const rk=rankNo(),n=rankPoints();
+  return `<div class="card stat"><h2>Rank and status icons</h2><p>${rk<5?`${RANKS[rk+1][1]-n} more level${RANKS[rk+1][1]-n===1?"":"s"} to reach ${RANKS[rk+1][0]}. Ranks can only be earned.`:"You hold the highest academic rank."}</p>
+  <div class="ladder">${RANKS.map((x,i)=>`<div class="${i===rk?"me":i>rk?"off":""}">${rankSvg(i,56)}<b>${x[0]}</b><small>${x[1]?x[1]+" levels":"Start"}</small></div>`).join("")}</div>
+  <h3>Your collection</h3><p>Tap an icon to show it beside your name or feature it on your profile. Tap a subject title to use it as your title.</p>
+  <div class="coll" id="coll">${statusItems().map(x=>`<button data-id="${x.id}" class="${x.id===mainItem().id||S.feat.includes(x.id)?"on":""}">${x.svg(42)}<span>${x.name}<small>${x.id===mainItem().id?"Main icon":S.feat.includes(x.id)?"Featured":x.kind}</small></span></button>`).join("")}</div></div>`}
+function pickStatus(id){const x=statusItems().find(x=>x.id===id),f=S.feat.includes(id),full=!f&&S.feat.filter(k=>statusItems().some(y=>y.id===k)).length>=3;
+  modal(`<div class="row">${x.svg(64)}<div><h3>${x.name}</h3><p>${x.kind}</p></div></div>${full?`<p>You already feature three icons. Remove one to feature this.</p>`:""}<div class="row"><button class="btn" id="sm">Use as main icon</button>${full?"":`<button class="btn coral" id="sf">${f?"Stop featuring":"Feature on profile"}</button>`}${id[0]==="s"?`<button class="btn" id="st">Use as my title</button>`:""}<button class="pill" id="sx" >Close</button></div>`,()=>{
+    const done=async()=>{closeModal();if(member)try{await rpc("set_status",{p_main:S.main,p_title:S.title,p_featured:S.feat})}catch(e){await loadMember();render();return oops(e)}save();render()};
+    $("sm").onclick=()=>{S.main=id;done()};if($("st"))$("st").onclick=()=>{S.title=+id.slice(1);done()};if($("sf"))$("sf").onclick=()=>{S.feat=(f?S.feat.filter(k=>k!==id):[...S.feat,id]).filter(k=>statusItems().some(y=>y.id===k));done()};$("sx").onclick=closeModal;$("sm").focus()})}
+
+function nav(){
+  const on=(...v)=>v.includes(view.v)?"on":"",p=S.player;
+  $("nav").innerHTML=p?`<button class="pill ${on("arena","cat","exam","result")}" id="nArena">Arena</button>
+    <button class="pill ${on("comms","comm")}" id="nComm">Communities</button><button class="pill ${on("top")}" id="nTop">Leaders</button>
+    ${member?`<button class="pill ${on("dash")}" id="nDash">${mainItem().svg(30)}<span class="nt">${esc(p.name)}<small>${myTitle()}</small></span></button>`:`<button class="pill ${on("signup","login")}" id="nUp">Sign up</button>`}`:`<button class="pill" id="nIn">Log in</button>`;
+  const w=(id,v)=>{if($(id))$(id).onclick=()=>exam?leaveExam({v}):go({v})};
+  w("nArena","arena");w("nComm","comms");w("nTop","top");w("nDash","dash");w("nUp","signup");w("nIn","login");
+}
+function go(v){view=v;render();scrollTo({top:0})}
+
+function onboard(){
+  let a=null;
+  app.innerHTML=`<section class="hero"><div><h1>Knowledge is your <span>greatest achievement.</span></h1>
+    <p>18 subjects. ${LEVELS} levels each. Every level is a 15-question exam, and only a perfect 15 out of 15 opens the next one. Miss one? You'll learn why, then try again with new questions.</p>
+    <div class="collage">${["Geography","Mathematics","Astronomy","Chemistry","General Knowledge","World History"].map(n=>`<div>${icon(n)}</div>`).join("")}</div></div>
+   <div class="card form"><h2>Try it now</h2><p style="margin:0;color:var(--soft)">Play Level 1 of any subject. No account needed.</p>
+    <div><label>Choose your questions</label><div class="ages" id="ages">${GROUPS.map(k=>`<button type="button" data-k="${k}">${AGES[k].split(" ")[0]}<small>${AGES[k].split(" ")[1].replace(/[()]/g,"")}</small></button>`).join("")}</div></div>
+    <button class="lnk" id="li">I already have an account</button></div></section>`;
+  $("ages").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.player={name:"Guest",av:0,age:b.dataset.k,home:b.dataset.k,start:b.dataset.k};save();go({v:"arena"})};
+  $("li").onclick=()=>go({v:"login"});
+}
+const CC="AD AE AF AG AL AM AO AR AT AU AZ BA BB BD BE BF BG BH BI BJ BN BO BR BS BT BW BY BZ CA CD CF CG CH CI CL CM CN CO CR CU CV CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FM FR GA GB GD GE GH GM GN GQ GR GT GW GY HK HN HR HT HU ID IE IL IN IQ IR IS IT JM JO JP KE KG KH KI KM KN KP KR KW KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MG MH MK ML MM MN MO MR MT MU MV MW MX MY MZ NA NE NG NI NL NO NP NR NZ OM PA PE PG PH PK PL PR PS PT PW PY QA RO RS RU RW SA SB SC SD SE SG SI SK SL SM SN SO SR SS ST SV SY SZ TD TG TH TJ TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VN VU WS XK YE ZA ZM ZW".split(" ");
+const cname=new Intl.DisplayNames(["en"],{type:"region"});
+const busy=(b,on)=>{b.disabled=on};
+const shrink=file=>new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const c=document.createElement("canvas"),n=Math.min(im.width,im.height);c.width=c.height=320;c.getContext("2d").drawImage(im,(im.width-n)/2,(im.height-n)/2,n,n,0,0,320,320);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",.85))};im.onerror=()=>no(new Error("That file isn't a picture we can use. Try a JPG or PNG."));im.src=u});
+async function sendPhoto(url){const blob=await(await fetch(url)).blob(),name=`${member.id}/${Date.now()}.jpg`;
+  const {error}=await sb.storage.from("photos").upload(name,blob,{contentType:"image/jpeg"});if(error)throw new Error("The photo couldn't be uploaded. Please try again.");await rpc("submit_photo",{p_name:name})}
+let blocked=false;
+/* Step 1 asks date of birth and country. Nothing is saved until we know an account is allowed. */
+function signupView(){
+  if(blocked)return noAccount();
+  const y=new Date().getFullYear(),op=(l,a)=>`<option value="">${l}</option>`+a.map(([v,t])=>`<option value="${v}">${t}</option>`).join("");
+  app.innerHTML=`<form class="card form auth" id="f"><h2>Create your account</h2>
+   <div><label for="bd">Date of birth</label><div class="dob"><select id="bd" required aria-label="Day">${op("Day",Array.from({length:31},(_,i)=>[i+1,i+1]))}</select><select id="bm" required aria-label="Month">${op("Month",Array.from({length:12},(_,i)=>[i+1,new Date(2000,i,1).toLocaleString("en",{month:"long"})]))}</select><select id="by" required aria-label="Year">${op("Year",Array.from({length:101},(_,i)=>[y-i,y-i]))}</select></div></div>
+   <div><label for="ct">Country</label><select id="ct" required>${op("Choose your country",CC.map(c=>[c,cname.of(c)]).sort((a,b)=>a[1].localeCompare(b[1])))}</select></div>
+   <p class="fine">We use your date of birth to choose the right questions and features. Other players never see it, or your country.</p>
+   <p class="err" id="er" role="alert"></p><button class="btn" id="ok">Continue</button>${member===null&&!signup.finish?`<button type="button" class="lnk" id="li">I already have an account</button>`:""}</form>`;
+  if($("li"))$("li").onclick=()=>go({v:"login"});
+  $("f").onsubmit=async e=>{e.preventDefault();const d=+$("bd").value,m=+$("bm").value,yy=+$("by").value,dt=new Date(Date.UTC(yy,m-1,d));
+    if(dt.getUTCDate()!==d){$("er").textContent="Please check the date.";return}
+    busy($("ok"),true);
+    try{const birth=dt.toISOString().slice(0,10),country=$("ct").value,r=await rpc("check_age",{p_birth:birth,p_country:country});
+      if(!r.account){blocked=true;signup={};store.set(PEND,null);
+        if(!S.player||S.player.age!==r.group){S.player={name:"Guest",av:0,age:r.group,home:r.group,start:r.group};save()}
+        const {data}=await sb.auth.getSession();if(data.session){try{await rpc("delete_my_account")}catch(e){}await sb.auth.signOut()}
+        return noAccount()}
+      Object.assign(signup,{birth,country,group:r.group});go({v:"signup2"})}
+    catch(x){$("er").textContent=x.message;busy($("ok"),false)}};
+}
+function noAccount(){app.innerHTML=`<div class="card form auth"><h2>You can keep playing</h2><p style="margin:0">Accounts for your age need a parent's approval, and we're still building that. Until then you can play ${age()==="junior"?`levels 1 to ${FREE_MAX} of the Junior questions`:`Level 1 of every subject, and levels 1 to ${FREE_MAX} of the Junior questions`} without an account.</p><p class="fine">Your progress stays on this device. We haven't kept your date of birth.</p><button class="btn" id="kp">Keep playing</button></div>`;$("kp").onclick=()=>go({v:"arena"})}
+const photoRow=(url,av)=>`<div class="phr"><span class="ph" id="pv">${url?`<img src="${esc(url)}" alt="Your photo">`:avatar(av,52)}</span><div><label class="up">Upload a photo<input type="file" id="pf" accept="image/jpeg,image/png,image/webp"></label><p class="fine">Others see it once we've approved it.</p></div></div>`;
+const avRow=av=>`<div><label>Avatar</label><div class="avs" id="avs">${AV.map((_,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===av}" aria-label="Avatar ${i+1}">${avatar(i,34)}</button>`).join("")}</div></div>`;
+const NAME=/^[A-Za-z0-9_]{3,18}$/;
+function signup2(){
+  if(!signup.birth)return signupView();
+  const fin=signup.finish;let av=signup.av||0;
+  app.innerHTML=`<form class="card form auth" id="f"><h2>${fin?"Finish your profile":"Create your account"}</h2>
+   ${signup.group==="adult"?photoRow(signup.photo,av):""}${avRow(av)}
+   <div><label for="uname">Username</label><input id="uname" maxlength="18" autocomplete="username" value="${esc(signup.name||"")}" placeholder="e.g. MapMaster" required><p class="fine">3 to 18 letters, numbers or underscores. Don't use your real name.</p></div>
+   ${fin?"":`<div><label for="em">Email</label><input id="em" type="email" autocomplete="email" value="${esc(signup.email||"")}" required></div><div><label for="pw">Password</label><input id="pw" type="password" autocomplete="new-password" minlength="8" required><p class="fine">At least 8 characters.</p></div>`}
+   <p class="err" id="er" role="alert">${esc(signup.err||"")}</p><button class="btn" id="ok">${fin?"Save and play":"Create account"}</button></form>`;
+  signup.err="";
+  $("avs").onclick=e=>{const b=e.target.closest("button");if(!b)return;av=signup.av=+b.dataset.i;[...$("avs").children].forEach(x=>x.setAttribute("aria-pressed",x===b));if($("pv")&&!signup.photo)$("pv").innerHTML=avatar(av,52)};
+  if($("pf"))$("pf").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{signup.photo=await shrink(f);$("pv").innerHTML=`<img src="${signup.photo}" alt="Your photo">`;$("er").textContent=""}catch(x){$("er").textContent=x.message}};
+  $("f").onsubmit=async e=>{e.preventDefault();const name=signup.name=$("uname").value.trim(),er=$("er");
+    if(!NAME.test(name)){er.textContent="Usernames need 3 to 18 letters, numbers or underscores.";return}
+    busy($("ok"),true);
+    try{if(!await rpc("username_free",{p_username:name}))throw new Error("That username is taken. Try another.");
+      const g=member?null:guestPass();
+      const pend={name,av,birth:signup.birth,country:signup.country,photo:signup.photo||null,g};
+      if(fin){await finishProfile(pend);return}
+      signup.email=$("em").value.trim();
+      const {data,error}=await sb.auth.signUp({email:signup.email,password:$("pw").value,options:{emailRedirectTo:location.origin+location.pathname}});
+      if(error)throw error;
+      store.set(PEND,pend);
+      if(data.session)await finishProfile(pend);else go({v:"mail"})}
+    catch(x){er.textContent=x.message;busy($("ok"),false)}};
+}
+/* the first Level 1 passed as a visitor */
+const guestPass=()=>{for(const [k,c] of Object.entries(S.cats))if(c.passed.includes(1)){const [a,n]=k.split("-");return{a,n:+n}}return null};
+async function finishProfile(p){
+  await rpc("create_profile",{p_username:p.name,p_avatar:p.av,p_birth:p.birth,p_country:p.country});
+  store.set(PEND,null);if(p.g)try{await rpc("keep_guest_level",{p_age:p.g.a,p_category:p.g.n})}catch(e){}
+  await loadMember();store.set(KEY,null);let warn=null;
+  if(p.photo)try{await sendPhoto(p.photo);await loadMember()}catch(e){warn=e}
+  signup={};lastWelcome=pick("welcome");go({v:"arena"});if(warn)oops(warn);
+}
+function mail(){app.innerHTML=`<div class="card form auth"><h2>Check your email</h2><p style="margin:0">We've sent a link to <b>${esc(signup.email||"your email")}</b>. Open it on this device to finish creating your account.</p><p class="fine">Nothing there? Look in your spam folder. If you already have an account with this email, log in instead.</p><button class="btn" id="li">Log in</button></div>`;$("li").onclick=()=>go({v:"login"})}
+function login(){
+  app.innerHTML=`<form class="card form auth" id="f"><h2>Log in</h2><div><label for="em">Email</label><input id="em" type="email" autocomplete="email" required></div><div><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required></div>
+   <p class="err" id="er" role="alert"></p><button class="btn" id="ok">Log in</button><button type="button" class="lnk" id="fp">I forgot my password</button><button type="button" class="lnk" id="su">Create an account</button></form>`;
+  $("su").onclick=()=>go({v:"signup"});
+  $("fp").onclick=async()=>{const em=$("em").value.trim();if(!em){$("er").textContent="Type your email first, then press this again.";$("em").focus();return}
+    const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});if(error)$("er").textContent=error.message;else modal(`<h3>Check your email</h3><p>If there's an account for ${esc(em)}, we've sent a link to set a new password.</p>`)};
+  $("f").onsubmit=async e=>{e.preventDefault();busy($("ok"),true);const {error}=await sb.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw").value});
+    if(error){$("er").textContent=/invalid/i.test(error.message)?"The email or password isn't right.":error.message;busy($("ok"),false);return}
+    try{await enter()}catch(x){$("er").textContent=x.message;busy($("ok"),false)}};
+}
+function newpass(){app.innerHTML=`<form class="card form auth" id="f"><h2>Choose a new password</h2><div><label for="pw">New password</label><input id="pw" type="password" autocomplete="new-password" minlength="8" required></div><p class="err" id="er" role="alert"></p><button class="btn" id="ok">Save password</button></form>`;
+  $("f").onsubmit=async e=>{e.preventDefault();busy($("ok"),true);const {error}=await sb.auth.updateUser({password:$("pw").value});if(error){$("er").textContent=error.message;busy($("ok"),false);return}await enter()}}
+/* after signing in: open the profile, or finish creating it */
+async function enter(){
+  if(await loadMember()){go({v:"arena"});return}
+  const p=store.get(PEND);
+  if(p)try{await finishProfile(p);return}catch(e){signup={birth:p.birth,country:p.country,name:p.name,av:p.av,photo:p.photo,err:e.message,finish:true};signup.group=(await rpc("check_age",{p_birth:p.birth,p_country:p.country})).group;go({v:"signup2"});return}
+  signup={finish:true};go({v:"signup"});
+}
+
+function arena(){
+  const away=S.stats.last&&Date.now()-S.stats.last>3*864e5;
+  if(away&&!lastWelcome)lastWelcome=pick("back");
+  const sk=streak();
+  app.innerHTML=`
+  ${lastWelcome?`<div class="wb"><p class="msg">${esc(lastWelcome)}</p></div>`:""}
+  <div class="greet"><div><h1>${member?`Hi, ${esc(S.player.name)}`:"Pick a subject"}</h1><p>${member?`<b>${myTitle()}.</b> `:""}Pick a category. Each one has its own ${LEVELS}-level climb.</p></div>
+   <div class="row">${member?"":`<button class="pill" id="cg2">${esc(AGES[age()])} · change</button>`}<span class="chip"><b>${S.stats.xp}</b> XP</span><span class="chip"><b>${sk}</b> day streak</span><span class="chip"><b>${passedTotal()}</b>/${TOTAL} levels</span></div></div>
+  <div class="grid" id="cats">${CATS.map(c=>{const p=prog(c.no);const done=p?p.passed.length:0;c.ready=ready(c.no);
+    return `<button class="cat ${c.ready?"":"soon"}" data-no="${c.no}">
+      <span class="ic">${icon(c.name)}</span><h3>${esc(c.name)}</h3><span class="t">${esc(c.topic)}</span>
+      ${c.ready?`<span class="meta"><span>${done}/${LEVELS} levels</span><span>Level ${Math.min(p?p.unlocked:1,LEVELS)} next</span></span><span class="bar"><i style="width:${done/LEVELS*100}%"></i></span>`:`<span><span class="tag">Coming soon</span></span>`}
+    </button>`}).join("")}</div>`;
+  if($("cg2"))$("cg2").onclick=()=>{S.player=null;go({v:"onboard"})};
+  $("cats").onclick=e=>{const b=e.target.closest(".cat");if(!b)return;const c=CATS[b.dataset.no-1];
+    if(!c.ready)return modal(`<h3>${esc(c.name)} is coming soon</h3><p>${esc(c.name)} questions for the ${esc(AGES[age()])} group are being written. The coloured categories are open now.</p>`);
+    go({v:"cat",no:c.no})};
+}
+
+function catView(){
+  const c=CATS[view.no-1],p=cat(c.no);
+  app.innerHTML=`<button class="pill back" id="back">‹ All categories</button>
+  <div class="band"><span class="ic">${icon(c.name)}</span><div><h1>${esc(c.name)}</h1><p>${p.passed.length} of ${LEVELS} levels passed · Level ${Math.min(p.unlocked,LEVELS)} is your next challenge</p>${subTitle(c.no)?`<p>Your title: ${subTitle(c.no)}</p>`:""}</div></div>
+  <div class="path" id="map">${Array.from({length:LEVELS},(_,i)=>{const l=i+1;const st=p.passed.includes(l)?"done":l<=p.unlocked?"open":"lock";
+    return `<button class="lv ${st}" data-l="${l}" aria-label="Level ${l}, ${st==="done"?"passed":st==="open"?"open":"locked"}"><span class="o">${st==="done"?"✓":l}</span>${st==="done"?`<span class="st">${stars(p.stars?.[l]||1)}</span>`:""}${l>FREE_MAX?`<span class="tag">Premium</span>`:""}</button>`}).join("")}</div>
+  <div class="card how"><div><b>15</b>random questions each attempt, from a bank of 100</div><div><b>15/15</b>needed to unlock the next level. Answer fast for bonus points.</div><div><b>1–${FREE_MAX}</b>free levels; ${FREE_MAX+1}–${LEVELS} are Premium</div></div>`;
+  $("back").onclick=()=>go({v:"arena"});
+  $("map").onclick=e=>{const b=e.target.closest(".lv");if(!b)return;const l=+b.dataset.l;
+    if(l>p.unlocked)return modal(`<h3>Level ${l} is locked</h3><p>Score 15/15 on Level ${p.unlocked} to move up.</p>`);
+    if(l>FREE_MAX&&!member?.is_premium)return modal(`<h3>Level ${l} is Premium</h3><p>Levels ${FREE_MAX+1}–${LEVELS} in every category come with Exam Challenge Premium, launching soon.</p>`);
+    if(!levelHasQs(c.no,l))return modal(`<h3>Level ${l} is almost ready</h3><p>Questions for this level are being written. You've unlocked it, so it's waiting for you.</p>`);
+    if(!member&&!guestOpen(l))return askSignup(`Level ${l} is waiting for you`);
+    startExam(c.no,l)};
+}
+
+async function startExam(no,l){
+  if(startExam.on)return;startExam.on=true;const p=cat(no),tries=p.tries[l]||0;
+  try{const e={no,l,i:0,ans:[],qs:[],n:PER_EXAM,intro:pick(S.stats.exams===0?"welcome":l>=13?"final":tries>=2?"persist":"start")};
+    if(member){e.id=await rpc("start_exam",{p_age:age(),p_category:no,p_level:l});await nextQ(e)}
+    else{const q=await rpc("guest_exam",{p_age:age(),p_category:no,p_level:l,p_seen:p.lastSet[l]||[]});e.qs=q.map(x=>({...x,limit:x.time_limit}));p.lastSet[l]=[...new Set([...q.map(x=>x.id),...(p.lastSet[l]||[])])].slice(0,85);save()}
+    exam=e;go({v:"exam"})}
+  catch(x){oops(x)}finally{startExam.on=false}
+}
+async function nextQ(e){const q=await rpc("get_question",{p_exam:e.id});e.i=q.position-1;e.qs[e.i]={...q,limit:q.time_limit};e.qStart=Date.now()-(q.time_limit-q.time_left)*1000}
+const leaveExam=to=>modal(`<h3>Leave this exam?</h3><p>Your answers so far won't count.</p><div class="row"><button class="btn coral" id="mq">Leave</button><button class="btn" id="mx">Keep going</button></div>`,()=>{$("mq").onclick=()=>{closeModal();exam=null;go(to)};$("mx").onclick=closeModal});
+
+function examView(){
+  const e=exam,q=e.qs[e.i],a=e.ans[e.i],ok=e.ans.filter(x=>x&&x.ok).length,bad=e.ans.filter(x=>x&&!x.ok).length,c=CATS[e.no-1];
+  app.innerHTML=`<div class="exam">
+   ${e.i===0&&!a?`<div class="wb"><p class="msg">${esc(e.intro)}</p></div>`:""}
+   <div class="prog"><span>${esc(c.name)} · Level ${e.l}</span><span class="tally"><span class="g">✓ ${ok}</span><span class="r">✗ ${bad}</span></span></div>
+   <div class="dots">${Array.from({length:e.n},(_,i)=>`<i class="${e.ans[i]?(e.ans[i].ok?"ok":"bad"):i===e.i?"now":""}"></i>`).join("")}</div>
+   <div class="card q">
+     <span class="num">Question ${e.i+1} of ${e.n}${a&&a.ok?`<span class="pts">+${a.pts} points</span>`:""}</span>
+     ${a?"":`<div class="timer" aria-label="Time left"><div class="tb"><i id="tbar"></i></div><span id="tsec">${q.limit}</span></div>`}
+     <h2>${esc(q.question)}</h2>
+     <div class="opts" id="opts">${q.options.map((o,k)=>{let cls="";if(a){cls=o===a.right?"right":o===a.pick?"wrong":"dim"}
+       return `<button class="opt ${cls}" data-k="${k}" ${a?"disabled":""}><span class="k">${"ABCD"[k]}</span><span>${esc(o)}</span></button>`}).join("")}</div>
+     ${a?`<div class="ex ${a.ok?"ok":"no"}"><b>${a.ok?`Correct! ${fmtT(a.t)}`:a.timeout?"Time's up!":"Not quite."}</b>${a.ok?"":`The answer is <strong>${esc(a.right)}</strong>. `}${esc(a.why)}</div>
+     <div class="row" style="margin-top:18px;justify-content:flex-end"><button class="btn" id="next">${e.i===e.n-1?"See my result":"Next question"}</button></div>`:""}
+   </div>
+   <div class="row" style="margin-top:18px"><button class="pill" id="quit">Leave exam</button></div></div>`;
+  if(!a){
+    const lim=q.limit;if(!e.qStart)e.qStart=Date.now();
+    const answer=async pk=>{if(e.busy)return;e.busy=true;clearInterval(tick);const t=Math.min(lim,(Date.now()-e.qStart)/1000);
+      [...$("opts").children].forEach(b=>{b.disabled=true;if(q.options[+b.dataset.k]!==pk)b.classList.add("dim")});
+      const send=async()=>{try{
+        if(member){const r=await rpc("submit_answer",{p_exam:e.id,p_position:e.i+1,p_answer:pk});e.ans[e.i]={pick:pk,ok:r.correct,t,timeout:pk===null||r.late,pts:r.points,right:r.correct_answer,why:r.explanation};if(r.finished)e.done=r}
+        else{const r=await rpc("guest_answer",{p_question:q.id,p_answer:pk});e.ans[e.i]={pick:pk,ok:r.correct,t,timeout:pk===null,pts:r.correct?BASE+Math.round(BONUS*Math.max(0,1-t/lim)):0,right:r.correct_answer,why:r.explanation}}
+        e.qStart=null;e.busy=false;if(exam===e)render()}
+        catch(x){modal(`<h3>Your answer didn't go through</h3><p>${esc(x.message)}</p><div class="row"><button class="btn" id="rt">Try again</button></div>`,()=>{$("rt").onclick=()=>{closeModal();send()}})}};
+      send()};
+    const upd=()=>{const left=lim-(Date.now()-e.qStart)/1000,bar=$("tbar");if(!bar||e.busy)return;
+      if(left<=0){answer(null);return}
+      bar.style.transform=`scaleX(${left/lim})`;bar.classList.toggle("low",left/lim<.3);$("tsec").textContent=Math.ceil(left)};
+    tick=setInterval(upd,100);upd();
+    $("opts").onclick=ev=>{const b=ev.target.closest(".opt");if(b&&!b.disabled)answer(q.options[+b.dataset.k])};
+  }
+  else{$("next").onclick=async ev=>{const b=ev.currentTarget;busy(b,true);try{if(e.i<e.n-1){if(member)await nextQ(e);else e.i++;if(exam===e)render()}else await finish()}catch(x){busy(b,false);oops(x)}};$("next").focus()}
+  $("quit").onclick=()=>leaveExam({v:"cat",no:e.no});
+}
+
+async function finish(){
+  const e=exam,missed=e.qs.map((q,i)=>({q,a:e.ans[i]})).filter(x=>!x.a.ok),time=e.ans.reduce((n,x)=>n+x.t,0),oldRank=rankNo(),p0=cat(e.no),prevPts=p0.bestPts?.[e.l]||0,prevBest=p0.best[e.l]||0,wasOpen=p0.unlocked;
+  let score,points,pass,st3,ach;
+  if(member){const r=e.done;score=r.score;points=r.total_points;pass=r.passed;st3=r.stars;ach=r.new_medals;await loadMember()}
+  else{score=e.ans.filter(x=>x.ok).length;points=e.ans.reduce((n,x)=>n+x.pts,0);pass=score===e.n;st3=starsFor(pass,points);ach=[];
+    const p=p0,st=S.stats;p.tries[e.l]=(p.tries[e.l]||0)+1;p.best[e.l]=Math.max(prevBest,score);(p.bestPts??={})[e.l]=Math.max(prevPts,points);(p.stars??={})[e.l]=Math.max(p.stars[e.l]||0,st3);
+    st.exams++;if(pass){st.perfects++;if(!p.passed.includes(e.l))p.passed.push(e.l);fixCats()}S.recent=[{cat:e.no,l:e.l,score,of:e.n,points},...S.recent].slice(0,12)}
+  const p=cat(e.no),tries=p.tries[e.l]||1;
+  view={v:"result",no:e.no,l:e.l,score,of:e.n,pass,msg:pick(pass?"perfect":tries===1?"firstFail":score>prevBest?"improving":"repeat"),unlockMsg:p.unlocked>wasOpen?pick("unlocked"):null,
+    ach:ach.map(id=>ACH.find(a=>a[0]===id)?.[1]).filter(Boolean),missed,tries,points,time,best:p.bestPts?.[e.l]||points,newBest:points>prevPts&&prevPts>0,st3,upRank:member&&rankNo()>oldRank?rankNo():null};
+  exam=null;save();render();scrollTo({top:0});
+}
+
+function result(){
+  const r=view,c=CATS[r.no-1],next=r.l+1;
+  const gate=!member&&r.pass&&!guestOpen(next),canNext=!gate&&r.pass&&next<=LEVELS&&(next<=FREE_MAX||member?.is_premium)&&levelHasQs(r.no,next);
+  app.innerHTML=`<div class="res">
+   <div>
+     <div class="score ${r.pass?"pass":"fail"}">
+       <div style="font-weight:600">${esc(c.name)} · Level ${r.l}</div>
+       <div class="big">${r.score}/${r.of}</div>
+       <div style="font-weight:600;font-size:18px">${r.pass?"Level passed!":`Level not passed · ${Math.round(r.score/r.of*1000)/10}%`}</div>
+       ${r.pass?`<div class="stars">${stars(r.st3)}</div>`:""}
+       <div style="font-weight:500;margin-top:6px">${(r.points||0).toLocaleString()} points · ${fmtT(r.time||0)} total · Best ${(r.best||0).toLocaleString()}${r.newBest?" · New best!":""}</div>
+       <p class="msg">${esc(r.msg)}</p>
+       ${r.unlockMsg?`<p style="font-weight:500;margin:10px 0 0">${esc(r.unlockMsg)}</p>`:""}
+       ${r.upRank?`<div style="margin-top:14px">${rankSvg(r.upRank,84)}<p style="font-weight:600;margin:4px 0 0">New rank: ${RANKS[r.upRank][0]}</p></div>`:""}
+       ${r.ach.length?`<p style="font-weight:600;margin:12px 0 0">Achievement unlocked: ${r.ach.map(esc).join(", ")}</p>`:""}
+     </div>
+     ${gate?`<div class="card" style="margin-top:18px;padding:20px 22px;border-color:var(--gold)"><h2 style="font-size:26px">Save your progress</h2><p style="margin:8px 0 14px">Create a free account to continue. This level will be waiting in it.</p><button class="btn" id="sg">Create account</button></div>`:""}
+     <div class="row" style="margin-top:18px">
+       ${canNext?`<button class="btn" id="nx">Start Level ${next}</button>`:""}
+       ${!r.pass?`<button class="btn coral" id="re">Try again with new questions</button>`:""}
+       <button class="btn ghost" id="mp">Level map</button>
+     </div>
+     ${!gate&&r.pass&&next<=LEVELS&&!canNext?`<p style="opacity:.85">${next>FREE_MAX?`Level ${next} is part of Premium, launching soon.`:`Level ${next} is unlocked and its questions are on the way.`}</p>`:""}
+   </div>
+   <div class="card miss">${r.missed.length?`<h2>What to learn next</h2>
+     <ol>${r.missed.map(({q,a})=>`<li><b>${esc(q.question)}</b><br>${a.timeout?"Time ran out":`You said: ${esc(a.pick)}`} · <span class="a">Answer: ${esc(a.right)}</span><br><span class="e">${esc(a.why)}</span></li>`).join("")}</ol>`
+     :`<h2>A perfect exam</h2><p>All ${r.of} questions right${r.tries>1?` after ${r.tries} attempts. That persistence paid off.`:` on your first attempt.`}</p>`}</div>
+  </div>`;
+  if(canNext)$("nx").onclick=()=>startExam(r.no,next);
+  if(!r.pass)$("re").onclick=()=>startExam(r.no,r.l);
+  if(gate)$("sg").onclick=()=>go({v:"signup"});
+  $("mp").onclick=()=>go({v:"cat",no:r.no});
+}
+
+function dash(){
+  const st=S.stats,p=S.player;
+  app.innerHTML=`<div class="greet"><div class="row"><span class="ph">${member?.photo?`<img src="${esc(member.photo)}" alt="Your photo">`:avatar(p.av,52)}</span><div><h1>${esc(p.name)}</h1><p><b>${myTitle()}</b> · ${RANKS[rankNo()][0]} · ${passedTotal()} of ${TOTAL} levels passed · ${esc(AGES[age()])}</p><div class="feat">${statusItems().filter(x=>x.id===mainItem().id||S.feat.includes(x.id)).map(x=>`<span title="${x.name}" role="img" aria-label="${x.name}">${x.svg(44)}</span>`).join("")}</div></div></div></div>
+  <div class="card" style="padding:18px 22px;margin-top:6px"><b>Age group</b><p style="margin:4px 0 12px;color:var(--soft)">Each group has its own questions and progress. An older group unlocks when you pass levels 1–${GATE} in all 18 categories.</p><div class="ages" id="dage" style="max-width:520px">${Object.entries(AGES).map(([k,n])=>`<button type="button" data-k="${k}" aria-pressed="${k===age()}" class="${canUse(k)?"":"lk"}">${esc(n)}${canUse(k)?"":"<small>Locked</small>"}</button>`).join("")}</div></div>
+  ${statusCard()}
+  <div class="stats">${[["Exams completed",st.exams],["Perfect scores",st.perfects],["Total XP",st.xp],["Day streak",streak()],["Achievements",`${S.ach.length}/${ACH.length}`],["Categories started",CATS.filter(c=>prog(c.no)).length]].map(([k,v],i)=>`<div ><b>${v}</b>${k}</div>`).join("")}</div>
+  <div class="two">
+    <div class="card ach"><h2>Achievements</h2>${ACH.map(([id,n,d],i)=>`<div class="${S.ach.includes(id)?"":"off"}">${medal(i,S.ach.includes(id))}<div><b>${n}</b><br><span style="color:var(--soft)">${d}</span></div></div>`).join("")}</div>
+    <div class="card hist"><h2>Recent exams</h2>${S.recent.length?`<table><thead><tr><th>Category</th><th>Level</th><th>Score</th><th>Points</th></tr></thead><tbody>${S.recent.map(x=>`<tr><td>${esc(CATS[x.cat-1].name)}</td><td>${x.l}</td><td style="font-weight:600;color:${x.score===x.of?"#5fdcc3":"inherit"}">${x.score}/${x.of}</td><td>${x.points!=null?x.points.toLocaleString():"–"}</td></tr>`).join("")}</tbody></table>`:`<p style="color:var(--soft)">No exams yet. Your results will show here.</p>`}
+    <h3 style="font-size:22px;margin:20px 0 10px">Category progress</h3>
+    ${CATS.filter(c=>prog(c.no)).map(c=>`<div style="margin-bottom:12px"><b>${esc(c.name)}</b> · ${prog(c.no).passed.length}/${LEVELS}<div class="bar" style="margin-top:5px"><i style="width:${prog(c.no).passed.length/LEVELS*100}%"></i></div></div>`).join("")||`<p style="color:var(--soft)">Start a category to see progress.</p>`}</div>
+  </div>
+  <div class="card form" style="margin-top:18px"><h2>Your picture</h2>${home()==="adult"?photoRow(member.photo,p.av):""}${member.photo_pending?`<p style="margin:0;color:var(--gold)">Your new photo is waiting for approval.</p>`:""}${member.photo?`<button class="lnk" id="rp">Remove my photo</button>`:""}${avRow(p.av)}</div>
+  <div class="row" style="margin-top:22px"><button class="pill" id="out">Log out</button><button class="pill" id="del">Delete my account</button></div>`;
+  $("coll").onclick=e=>{const b=e.target.closest("button");if(b)pickStatus(b.dataset.id)};
+  $("dage").onclick=e=>{const b=e.target.closest("button");if(!b)return;const g=b.dataset.k;if(!canUse(g)){const pr=GROUPS[GROUPS.indexOf(g)-1];return modal(`<h3>${esc(AGES[g])} is locked</h3><p>Pass levels 1–${GATE} in all 18 categories of ${esc(AGES[pr])} first. You have passed ${gateCount(pr)} of ${GATE*18}.</p>`)}S.player.age=g;save();render()};
+  $("avs").onclick=async e=>{const b=e.target.closest("button");if(!b)return;const {error}=await sb.from("profiles").update({avatar:+b.dataset.i}).eq("id",member.id);if(error)return oops(error);S.player.av=member.avatar=+b.dataset.i;render()};
+  if($("pf"))$("pf").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{await sendPhoto(await shrink(f));await loadMember();render()}catch(x){oops(x)}};
+  if($("rp"))$("rp").onclick=async()=>{try{await rpc("submit_photo",{p_name:null});await sb.storage.from("photos").remove([member.photo_path,member.photo_pending].filter(Boolean));await loadMember();render()}catch(x){oops(x)}};
+  $("out").onclick=async()=>{await sb.auth.signOut();member=null;S=store.get(KEY)||blank();go({v:"arena"})};
+  $("del").onclick=()=>modal(`<h3>Delete your account?</h3><p>This permanently deletes your profile, levels, XP and medals. It can't be undone.</p><div class="row"><button class="btn coral" id="ry">Delete account</button><button class="btn" id="rn">Keep it</button></div>`,()=>{$("rn").onclick=closeModal;$("ry").onclick=async()=>{closeModal();try{const ps=[member.photo_path,member.photo_pending].filter(Boolean);if(ps.length)await sb.storage.from("photos").remove(ps);await rpc("delete_my_account");await sb.auth.signOut();member=null;S=blank();go({v:"arena"})}catch(x){oops(x)}}});
+}
+
+function modal(html,after){closeModal();const d=document.createElement("div");d.className="dlg";d.id="dlg";
+  d.innerHTML=`<div class="card" role="dialog" aria-modal="true">${html}${after?"":`<div class="row"><button class="btn" id="mok">OK</button></div>`}</div>`;
+  d.onclick=e=>{if(e.target===d)closeModal()};document.body.append(d);if(after)after();else{$("mok").onclick=closeModal;$("mok").focus()}}
+function closeModal(){$("dlg")?.remove()}
+addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
+
+function render(){
+  clearInterval(tick);tick=null;
+  const open=["signup","signup2","mail","login","newpass"];
+  if(!S.player&&!open.includes(view.v))view={v:"onboard"};
+  if(view.v==="dash"&&!member)view={v:"arena"};if(member&&open.slice(0,4).includes(view.v))view={v:"arena"};
+  if(view.v==="exam"&&!exam)view={v:"arena"};
+  nav();
+  ({onboard,arena,cat:catView,exam:examView,result,dash,comms,comm,top,login,mail,newpass,signup:signupView,signup2})[view.v]();
+}
+$("home").onclick=()=>exam?leaveExam({v:"arena"}):go({v:"arena"});
+
+async function start(){
+  S=Object.assign(blank(),store.get(KEY)||{});fixCats();
+  sb.auth.onAuthStateChange(ev=>{if(ev==="PASSWORD_RECOVERY")go({v:"newpass"})});
+  try{const [lm,cc,{data}]=await Promise.all([rpc("level_map"),rpc("community_counts"),sb.auth.getSession()]);
+    LM=new Set(lm.map(x=>`${x.age_group}-${x.category_id}-${x.level}`));cc.forEach(x=>counts[x.community_id]=x.members);
+    if(view.v==="newpass")return;
+    if(data.session)await enter();else render()}
+  catch(e){app.innerHTML=`<p class="load">${esc(e.message)}</p>`}
+}
+start();
+}
+</script>
+</body>
+</html>
