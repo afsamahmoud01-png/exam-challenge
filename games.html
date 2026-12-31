@@ -43,102 +43,229 @@ button.g:hover{background:var(--up)}
 .btn.q{background:var(--up)}.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
 .val{font-size:52px;font-weight:600;color:var(--gold);text-align:center;line-height:1}
 input[type=range]{width:100%;height:44px;accent-color:var(--gold);margin:8px 0 4px}
+.conv{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;align-items:baseline;font-size:clamp(28px,7vw,42px);font-weight:600;padding:16px 0;line-height:1.15}.conv i{font-style:normal;color:var(--blue)}.conv .q{color:var(--gold)}
+.path{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px 8px;padding:24px 12px;background:var(--card);border:1px solid var(--line);border-radius:20px}
+.lv{display:grid;justify-items:center;gap:5px;background:none;border:0;padding:0}.lv .o{width:clamp(50px,9.5vw,74px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:clamp(22px,3.4vw,30px);font-weight:600;background:var(--up);color:var(--soft);border:1.5px dashed #4a5368}
+.lv.done .o{background:var(--mint);color:var(--deep);border:0}.lv.open .o{background:var(--blue);color:#fff;border:0;box-shadow:0 0 0 6px rgb(58 108 240/.25)}.lv[disabled]{cursor:default}.lv .st{height:16px;display:flex}
+.stages{list-style:none;margin:20px 0 0;padding:0;color:var(--soft);display:grid;gap:6px}.stages li{display:grid;grid-template-columns:118px minmax(0,1fr)}.stages b{color:var(--t);font-weight:500}
+.opts.fl button{padding:12px}.opts.fl img{width:100%;max-width:190px;border-radius:5px;display:block}.tag{font-size:11px;font-weight:600;color:var(--gold);line-height:16px}.note{color:var(--gold);font-weight:500;margin-top:14px;min-height:26px}.rule{margin-top:4px}.rule b{font-weight:600}
+.sub{color:var(--soft);margin:-8px 0 14px}
 .end{text-align:center}.end .n{font-size:clamp(64px,14vw,104px);font-weight:600;color:var(--gold);line-height:1}
 </style>
 </head>
 <body>
 <header style="display:flex;justify-content:space-between;align-items:center;gap:12px"><b>Exam <span>Challenge</span></b><a href="index.html" class="btn q" style="text-decoration:none;color:inherit;min-height:44px;padding:10px 18px">Back to exams</a></header>
 <main id="app"></main>
+<script src="supabase.js"></script><script src="config.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),app=$("app");
-const rnd=n=>Math.floor(Math.random()*n),mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
-const KEY="examchallenge.pictures";let best={};try{best=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){}
-const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(best))}catch(e){}};
-const CC="AD AE AF AG AL AM AO AR AT AU AZ BA BB BD BE BF BG BH BI BJ BN BO BR BS BT BW BY BZ CA CD CF CG CH CI CL CM CN CO CR CU CV CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FM FR GA GB GD GE GH GM GN GQ GR GT GW GY HN HR HT HU ID IE IL IN IQ IR IS IT JM JO JP KE KG KH KI KM KN KP KR KW KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MG MH MK ML MM MN MR MT MU MV MW MX MY MZ NA NE NG NI NL NO NP NR NZ OM PA PE PG PH PK PL PS PT PW PY QA RO RS RU RW SA SB SC SD SE SG SI SK SL SM SN SO SR SS ST SV SY SZ TD TG TH TJ TL TM TN TO TR TT TV TZ UA UG US UY UZ VA VC VE VN VU WS YE ZA ZM ZW".split(" ");
-const EASY="AR AU BR CA CH CN DE EG ES FR GB GR IN IT JM JP KR MX NG NO NZ PK PT QA SA SE TR US ZA AE MA KE".split(" ");
+const rnd=n=>Math.floor(Math.random()*n),one=a=>a[rnd(a.length)],mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const LEVELS=15,PER=10,FREE=10; // levels per game, questions per level, free levels (the rest are Premium)
+const need=l=>l<=5?8:PER; // right answers needed to pass
+const KEY="examchallenge.games";let S={},slot=KEY,db=null,prem=false,where="device"; // where: device, account or offline
+const read=k=>{try{return JSON.parse(localStorage.getItem(k)||"{}")||{}}catch(e){return{}}};
+const keep=()=>{try{localStorage.setItem(slot,JSON.stringify(S))}catch(e){}};
+const send=async(k,l)=>{const x=prog(k).best[l],{error}=await db.rpc("save_game",{p_game:k,p_level:l,p_stars:x.stars,p_points:x.pts});if(error)throw new Error(error.message)};
+/* members: joins the account's levels with this device's, then sends anything the account doesn't have yet */
+async function load(){S=read(KEY);if(!window.supabase||typeof CONFIG==="undefined")return;
+  try{db=window.supabase.createClient(CONFIG.url,CONFIG.key);const {data}=await db.auth.getSession(),u=data?.session?.user?.id||data?.session?.id;if(!u){db=null;return}
+    const guest=S;slot=KEY+"."+u;S=read(slot);where="offline";
+    const {data:g,error}=await db.rpc("my_games");if(error||!g)return;
+    prem=g.premium;const has={};for(const x of g.levels){has[x.game+x.level]=x;const b=prog(x.game).best,o=b[x.level];b[x.level]={stars:Math.max(x.stars,o?.stars||0),pts:Math.max(x.points,o?.pts||0)}}
+    if(!Object.keys(GAMES).some(k=>done(k))&&Object.values(guest).some(x=>x.best&&Object.keys(x.best).length)){S=guest;try{localStorage.removeItem(KEY)}catch(e){}}
+    keep();where="account";
+    for(const k of Object.keys(GAMES))for(let l=1;l<=LEVELS&&passed(k,l)&&!premium(k,l);l++){const h=has[k+l],b=prog(k).best[l];if(!h||h.stars<b.stars||h.points<b.pts)await send(k,l)}
+  }catch(e){if(db)where="offline"}}
+const prog=k=>S[k]&&S[k].best?S[k]:(S[k]={best:{}});
+const passed=(k,l)=>(prog(k).best[l]?.stars||0)>0,open_=(k,l)=>l===1||passed(k,l-1),premium=(k,l)=>l>FREE&&!GAMES[k].free&&!prem;
+const total=k=>Object.values(prog(k).best).reduce((n,x)=>n+x.pts,0),done=k=>Object.values(prog(k).best).filter(x=>x.stars).length;
+const lerp=(a,b,l)=>Math.round(a+(b-a)*(l-1)/(LEVELS-1));
+
+/* ---------- flags: 15 groups of 13, from famous to rarely seen */
+const TIER=["US GB FR JP CA BR CN IN DE IT AU ES KR","TR MX AR SA ZA EG GR CH SE RU PT NL PK","AE NZ NO BE IE JM ID TH PL DK QA MA FI","UA AT VN PH MY SG CU CL CO NG KE IL PS","IR IQ JO LB KW HU CZ RO HR PE BD LK NP",
+"DZ TN GH ET OM BH SY IS UY VE EC PA CR","RS BG SK SI EE LV LT CY MT LU MC AF KP","SN CM CI UG TZ ZW RW LY SD YE KZ UZ GE","AM AZ BY MD AL BA ME MK KH LA MM MN BT","DO HT GT HN SV NI BO PY TT BS BB CD AO",
+"ML BF NE TD GN BJ TG MR GA CG NA BW ZM","MZ MW MG MU SC SO ER DJ SS LR SL GM BN","KG TJ TM MV TL PG FJ GY SR BZ LC GD VC","AG DM KN LI SM AD VA CV GW GQ ST KM BI","LS SZ CF WS TO VU SB KI TV NR PW MH FM"].map(t=>t.split(" "));
+const REGION=["GB FR DE IT ES GR CH SE RU PT NL NO BE IE PL DK FI UA AT HU CZ RO HR IS RS BG SK SI EE LV LT CY MT LU MC BY MD AL BA ME MK LI SM AD VA","US CA BR MX AR JM CU CL CO PE UY VE EC PA CR DO HT GT HN SV NI BO PY TT BS BB GY SR BZ LC GD VC AG DM KN","JP CN IN KR TR PK TH ID VN PH MY SG BD LK NP KP KZ UZ GE AM AZ KH LA MM MN BT BN KG TJ TM MV TL AF IR","SA AE QA IL PS IQ JO LB KW OM BH SY YE EG MA DZ TN LY SD","ZA NG KE GH ET SN CM CI UG TZ ZW RW CD AO ML BF NE TD GN BJ TG MR GA CG NA BW ZM MZ MW MG MU SC SO ER DJ SS LR SL GM CV GW GQ ST KM BI LS SZ CF","AU NZ PG FJ WS TO VU SB KI TV NR PW MH FM"].map(t=>t.split(" "));
+const near=c=>REGION.find(r=>r.includes(c));
 const dn=new Intl.DisplayNames(["en"],{type:"region"}),FIX={CD:"DR Congo",CG:"Republic of the Congo",MM:"Myanmar",PS:"Palestine",CI:"Ivory Coast",TR:"Turkey",CZ:"Czechia",MK:"North Macedonia"};
 const cname=c=>FIX[c]||dn.of(c);
 /* flags too alike to offer together */
-const TWIN=[["TD","RO"],["ID","MC"],["NL","LU"],["IE","CI"],["SN","ML"],["AU","NZ"],["SI","SK"],["VE","CO"],["CO","EC"],["YE","EG"],["EG","SY"],["SY","IQ"],["IQ","YE"],["RU","SI"],["NO","IS"],["ML","GN"]];
+const TWIN=[["TD","RO"],["ID","MC"],["NL","LU"],["IE","CI"],["SN","ML"],["AU","NZ"],["SI","SK"],["VE","CO"],["CO","EC"],["YE","EG"],["EG","SY"],["SY","IQ"],["IQ","YE"],["RU","SI"],["RU","SK"],["NO","IS"],["ML","GN"],["PL","ID"],["PL","MC"]];
 const twin=(a,b)=>TWIN.some(t=>t.includes(a)&&t.includes(b));
+const F={},flag=c=>F[c]||"";
+const flagQs=l=>{const fresh=mix(TIER[l-1]),old=mix(TIER.slice(0,l-1).flat()),back=l>1?3:0,list=mix([...fresh.slice(0,PER-back),...old.slice(0,back)]);
+  const pool=TIER.slice(0,Math.min(LEVELS,Math.max(l+1,3))).flat(),same=l<5?0:l<9?2:3;
+  return list.map((c,i)=>{const o=[c],add=(a,n)=>{for(const x of mix(a))if(n>0&&o.length<4&&!o.includes(x)&&o.every(y=>!twin(x,y))){o.push(x);n--}};
+    add(near(c).filter(x=>pool.includes(x)),same);add(pool,3);
+    const back=l>=10&&i%2===1;
+    return back?{h:`Which flag belongs to ${cname(c)}?`,pic:"",flags:true,opts:mix(o).map((x,n)=>({t:`<img src="${flag(x)}" alt="Flag ${n+1}">`,ok:x===c,n:cname(x)})),why:`This is the flag of ${cname(c)}.`}
+      :{h:"Which country's flag is this?",pic:`<img src="${flag(c)}" alt="A country's flag to identify">`,opts:mix(o).map(x=>({t:cname(x),ok:x===c})),why:`This is the flag of ${cname(c)}.`}})};
 
-const F={};const flag=c=>F[c]||"";
-const flagQs=()=>[...mix(EASY).slice(0,6),...mix(CC.filter(c=>!EASY.includes(c))).slice(0,9)].map(c=>{
-  const pool=EASY.includes(c)?EASY:CC,o=[];for(const x of mix(pool))if(x!==c&&!twin(x,c)&&o.length<3)o.push(x);
-  return{h:"Which country's flag is this?",pic:`<img src="${flag(c)}" alt="A country's flag to identify">`,opts:mix([c,...o]).map(x=>({t:cname(x),ok:x===c})),why:`This is the flag of ${cname(c)}.`}});
-
+/* ---------- angles */
 const svg=(w,h,s,l)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${l}">${s}</svg>`;
-const DIR=["Up","Right","Down","Left"];
-const arrow=d=>`<path transform="rotate(${d*90})" d="M0 14V-12M-10 -3L0 -14L10 -3" fill="none" stroke="#e8c36a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
-const SH=["circle","square","triangle"],FL=["solid","outlined","crossed"];
-const shape=(s,f)=>{const a=`fill="${f===0?"#e8c36a":"none"}" stroke="#e8c36a" stroke-width="4" stroke-linejoin="round"`;
-  return[`<circle r="14" ${a}/>`,`<rect x="-13" y="-13" width="26" height="26" ${a}/>`,`<path d="M0 -15L16 13H-16Z" ${a}/>`][s]+(f===2?`<path d="M-6 ${s===2?-1:-6}L6 ${s===2?9:6}M6 ${s===2?-1:-6}L-6 ${s===2?9:6}" stroke="#e8c36a" stroke-width="3"/>`:"")};
-const dots=n=>{const P=[[-11,-11],[0,-11],[11,-11],[-11,0],[0,0],[11,0],[-11,11],[0,11],[11,11]];return P.slice(0,n).map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4.200" fill="#e8c36a"/>`).join("")};
-const grid=(cells,l)=>svg(174,174,cells.map((c,k)=>{const x=(k%3)*58+2,y=Math.floor(k/3)*58+2;return `<rect x="${x}" y="${y}" width="54" height="54" rx="8" fill="#262d3b"/>`+(c===null?`<text x="${x+27}" y="${y+37}" text-anchor="middle" font-size="28" font-weight="600" fill="#f5f7fa">?</text>`:`<g transform="translate(${x+27} ${y+27})">${c}</g>`)}).join(""),l);
-const icon=(s,l)=>`<svg viewBox="-24 -24 48 48" role="img" aria-label="${l}">${s}</svg>`;
-const GEN={
-  arrows(){const a=rnd(4),r=[1,3][rnd(2)],d=[1,2,3][rnd(3)],v=k=>(a+Math.floor(k/3)*d+(k%3)*r)%4,c=[...Array(9)].map((_,k)=>k===8?null:arrow(v(k)));
-    return{h:"Which arrow completes the grid?",pic:grid(c,"Grid of arrows, row by row: "+[...Array(8)].map((_,k)=>DIR[v(k)]).join(", ")+", missing"),opts:[0,1,2,3].map(x=>({t:icon(arrow(x),DIR[x]),ok:x===v(8)})),why:`Along each row, the arrow makes a quarter turn ${r===1?"clockwise":"anticlockwise"}.`}},
-  shapes(){const p=mix([0,1,2]),f=mix([0,1,2]),v=k=>{const i=Math.floor(k/3),j=k%3;return[p[(i+j)%3],f[(i+2*j)%3]]},[s,g]=v(8);
-    return{h:"Which shape completes the grid?",pic:grid([...Array(9)].map((_,k)=>k===8?null:shape(...v(k))),"Grid of shapes, row by row: "+[...Array(8)].map((_,k)=>FL[v(k)[1]]+" "+SH[v(k)[0]]).join(", ")+", missing"),
-      opts:mix([[s,g],[s,(g+1)%3],[(s+1)%3,g],[(s+2)%3,(g+2)%3]]).map(x=>({t:icon(shape(...x),FL[x[1]]+" "+SH[x[0]]),ok:x[0]===s&&x[1]===g})),why:`Every row has each shape and each style once, so it's the ${FL[g]} ${SH[s]}.`}},
-  dots(){const R=[0,1,2].map(()=>{const a=1+rnd(4),b=1+rnd(4);return[a,b,a+b]}),n=R[2][2],w=new Set([n]);while(w.size<4){const x=n+[-2,-1,1,2,3,-3][rnd(6)];if(x>0&&x<10)w.add(x)}
-    return{h:"How many dots are missing?",pic:grid(R.flat().map((x,k)=>k===8?null:dots(x)),"Grid of dots, row by row: "+R.flat().slice(0,8).join(", ")+", missing"),opts:[...w].sort((a,b)=>a-b).map(x=>({t:String(x),ok:x===n})),why:`In each row, the first two boxes add up to the third: ${R[2][0]} + ${R[2][1]} = ${n}.`}},
-  numbers(){const k=rnd(4),a=2+rnd(6),d=3+rnd(7);let s,why;
-    if(k===0){s=[0,1,2,3,4].map(i=>a+i*d);why=`Each number goes up by ${d}.`}
-    if(k===1){const m=2+rnd(2);s=[0,1,2,3,4].map(i=>a*m**i);why=`Each number is multiplied by ${m}.`}
-    if(k===2){s=[a];for(let i=0;i<4;i++)s.push(s[i]+d+i*2);why=`The steps grow by 2 each time: ${[0,1,2,3].map(i=>d+i*2).join(", ")}.`}
-    if(k===3){s=[a,a+d];for(let i=2;i<5;i++)s.push(s[i-1]+s[i-2]);why="Each number is the sum of the two before it."}
-    const n=s[4],w=new Set([n]);for(const x of mix([n-d,n+d,n-1,n+2,n-3,n+4]))if(w.size<4&&x>0&&x!==s[3])w.add(x);
-    return{h:"Which number comes next?",pic:`<p style="font-size:clamp(26px,6vw,38px);font-weight:600;padding:22px 0;text-align:center">${s.slice(0,4).join("&ensp;")}&ensp;<span style="color:var(--gold)">?</span></p>`,opts:mix([...w]).map(x=>({t:String(x),ok:x===n})),why}}
-};
-const patternQs=()=>mix(["arrows","arrows","shapes","shapes","shapes","dots","dots","numbers","numbers","numbers"]).map(k=>GEN[k]());
-
 const pt=(cx,cy,r,a)=>[cx+r*Math.cos(a),cy-r*Math.sin(a)];
-const anglePic=(deg,turn,l)=>{const a=turn*Math.PI/180,b=(turn+deg)*Math.PI/180,p=pt(150,130,110,a),q=pt(150,130,110,b),u=pt(150,130,36,a),v=pt(150,130,36,b),f=n=>n.map(x=>x.toFixed(1)).join(" ");
-  return svg(300,260,`<path d="M${f(p)}L150 130L${f(q)}" fill="none" stroke="#f5f7fa" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M${f(u)}A36 36 0 0 0 ${f(v)}" fill="none" stroke="#e8c36a" stroke-width="5"/>`,l)};
-const angleQs=()=>[...Array(10)].map((_,i)=>({angle:i<3?[30,45,60,90,120,135,150][rnd(7)]:10+rnd(161),turn:rnd(360)}));
+const anglePic=(deg,turn,l,arm=110,guide)=>{const R=Math.PI/180,a=turn*R,b=(turn+deg)*R,p=pt(150,130,110,a),q=pt(150,130,arm,b),u=pt(150,130,36,a),v=pt(150,130,36,b),f=n=>n.map(x=>x.toFixed(1)).join(" "),g=pt(150,130,110,(turn+90)*R);
+  return svg(300,260,`${guide?`<path d="M150 130L${f(g)}" stroke="#6d7890" stroke-width="3" stroke-dasharray="7 8" stroke-linecap="round"/>`:""}<path d="M${f(p)}L150 130L${f(q)}" fill="none" stroke="#f5f7fa" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M${f(u)}A36 36 0 ${deg>180?1:0} 0 ${f(v)}" fill="none" stroke="#e8c36a" stroke-width="5"/>`,l)};
+const TOL=[15,14,13,12,11,12,12,11,11,10,10,10,9,9,8];
+const span=(a,b,s)=>Array.from({length:Math.floor((b-a)/s)+1},(_,i)=>a+i*s);
+const angleQs=l=>{const set=l===1?[30,45,60,90,120,135,150,180]:l<=3?span(20,160,10):l<=6?span(10,170,5):l<=10?span(8,172,1):null;
+  const v=set?mix(set):[];
+  return Array.from({length:PER},(_,i)=>({angle:set?v[i%v.length]:(i%2?181+rnd(160):8+rnd(165)),turn:l<=2?0:l<=4?one([0,90,180,270]):rnd(360),arm:l<8?110:l<12?80:60,guide:l<=2,max:l>10?360:180,tol:TOL[l-1]}))};
 
+/* ---------- brain lab */
+const GOLD="#e8c36a",INK=[GOLD,"#f5f7fa","#5b8cff"],INKN=["gold","white","blue"];
+const D4=["Up","Right","Down","Left"],D8=["Up","Up right","Right","Down right","Down","Down left","Left","Up left"];
+const arrow=a=>`<path transform="rotate(${a})" d="M0 14V-12M-10 -3L0 -14L10 -3" fill="none" stroke="${GOLD}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+const SH=["circle","square","triangle"],FL=["solid","outlined","crossed"];
+const shape=([s,f,c=0])=>{const k=INK[c],a=`fill="${f===0?k:"none"}" stroke="${k}" stroke-width="4" stroke-linejoin="round"`;
+  return[`<circle r="14" ${a}/>`,`<rect x="-13" y="-13" width="26" height="26" ${a}/>`,`<path d="M0 -15L16 13H-16Z" ${a}/>`][s]+(f===2?`<path d="M-6 ${s===2?-1:-6}L6 ${s===2?9:6}M6 ${s===2?-1:-6}L-6 ${s===2?9:6}" stroke="${k}" stroke-width="3"/>`:"")};
+const sname=([s,f,c=0])=>`${INKN[c]} ${FL[f]} ${SH[s]}`;
+const dots=n=>[[-11,-11],[0,-11],[11,-11],[-11,0],[0,0],[11,0],[-11,11],[0,11],[11,11]].slice(0,n).map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4.200" fill="${GOLD}"/>`).join("");
+const LINE=['<path d="M0 -17V17"/>','<path d="M-17 0H17"/>','<path d="M-13 -13L13 13"/>','<path d="M13 -13L-13 13"/>','<circle r="10"/>'],LN=["upright line","flat line","falling slant","rising slant","ring"];
+const lines=m=>`<g fill="none" stroke="${GOLD}" stroke-width="4" stroke-linecap="round">${LINE.filter((_,i)=>m>>i&1).join("")}</g>`,lname=m=>LN.filter((_,i)=>m>>i&1).join(" and ");
+const cells=(c,cols,l)=>svg(cols*58,Math.ceil(c.length/cols)*58,c.map((x,k)=>{const X=(k%cols)*58+2,Y=Math.floor(k/cols)*58+2;return`<rect x="${X}" y="${Y}" width="54" height="54" rx="8" fill="#262d3b"/>`+(x===null?`<text x="${X+27}" y="${Y+37}" text-anchor="middle" font-size="28" font-weight="600" fill="#f5f7fa">?</text>`:`<g transform="translate(${X+27} ${Y+27})">${x}</g>`)}).join(""),l);
+const icon=(s,l)=>`<svg viewBox="-24 -24 48 48" role="img" aria-label="${l}">${s}</svg>`;
+const eq=(a,b)=>a.join()===b.join();
+const turnText=(n,u)=>{let a=n*u%360;return a===0?"stays the same":a===180?"makes a half turn":a<180?`turns ${a}° clockwise`:`turns ${360-a}° anticlockwise`};
+const pickDirs=(ok,n)=>n===4?[0,1,2,3]:mix([ok,(ok+1)%8,(ok+7)%8,(ok+4)%8]);
+const intOpts=(ok,c)=>{const o=[ok];for(const x of [...mix(c),ok+1,ok+2,ok+3,ok+5])if(o.length<4&&Number.isInteger(x)&&x>0&&!o.includes(x))o.push(x);return mix(o).map(x=>({t:x.toLocaleString("en-US"),ok:x===ok}))};
+const row=pat=>{const all=[0,1,2].flatMap(s=>[0,1,2].map(f=>[s,f])),b=mix(all),n=Math.max(...pat)+1,v=k=>b[pat[k%pat.length]],show=pat.length>3?8:pat.length*2+(rnd(pat.length)),ok=v(show),o=[ok];
+  for(const x of b)if(o.length<4&&!o.some(y=>eq(x,y)))o.push(x);
+  const c=Array.from({length:show},(_,k)=>v(k));return{h:"Which shape comes next?",pic:cells([...c.map(shape),null],show>5?Math.ceil((show+1)/2):show+1,"Shapes in order: "+c.map(sname).join(", ")+", then a missing one"),opts:mix(o).map(x=>({t:icon(shape(x),sname(x)),ok:eq(x,ok)})),why:`The pattern repeats after every ${pat.length} shapes.`}};
+const arrRow=n=>{const u=360/n,a=rnd(n),d=n===4?one([1,3]):one([1,2,3,5,6,7]),v=k=>(a+k*d)%n,N=n===4?D4:D8,ok=v(4);return{h:"Which arrow comes next?",pic:cells([0,1,2,3].map(k=>arrow(v(k)*u)).concat(null),5,"Arrows in order: "+[0,1,2,3].map(k=>N[v(k)]).join(", ")+", then a missing one"),opts:pickDirs(ok,n).map(x=>({t:icon(arrow(x*u),N[x]),ok:x===ok})),why:`Each time, the arrow ${turnText(d,u)}.`}};
+const arrGrid=n=>{const u=360/n,a=rnd(n),r=n===4?one([1,3]):one([1,2,3,5,6,7]),d=1+rnd(n-1),v=k=>(a+Math.floor(k/3)*d+(k%3)*r)%n,N=n===4?D4:D8,ok=v(8);return{h:"Which arrow completes the grid?",pic:cells([...Array(9)].map((_,k)=>k===8?null:arrow(v(k)*u)),3,"Grid of arrows, row by row: "+[...Array(8)].map((_,k)=>N[v(k)]).join(", ")+", then a missing one"),opts:pickDirs(ok,n).map(x=>({t:icon(arrow(x*u),N[x]),ok:x===ok})),why:`Along each row, the arrow ${turnText(r,u)}.`}};
+const shp=att=>{const p=mix([0,1,2]),f=att>1?mix([0,1,2]):Array(3).fill(rnd(3)),c=att>2?mix([0,1,2]):[0,0,0],v=k=>{const i=Math.floor(k/3),j=k%3;return[p[(i+j)%3],f[(i+2*j)%3],c[j]]},[s,g,e]=v(8),ok=[s,g,e];
+  const o=att===1?[ok,[(s+1)%3,g,e],[(s+2)%3,g,e],[s,(g+1)%3,e]]:att===2?[ok,[s,(g+1)%3,e],[(s+1)%3,g,e],[(s+2)%3,(g+2)%3,e]]:[ok,[s,g,(e+1)%3],[s,(g+1)%3,e],[(s+1)%3,g,e]];
+  return{h:"Which shape completes the grid?",pic:cells([...Array(9)].map((_,k)=>k===8?null:shape(v(k))),3,"Grid of shapes, row by row: "+[...Array(8)].map((_,k)=>sname(v(k))).join(", ")+", then a missing one"),opts:mix(o).map(x=>({t:icon(shape(x),sname(x)),ok:eq(x,ok)})),
+    why:att===1?`Every row has a circle, a square and a triangle, so it's the ${SH[s]}.`:att===2?`Every row has each shape and each style once, so it's the ${FL[g]} ${SH[s]}.`:`Every row has each shape and each style once, and each column has one colour: ${sname(ok)}.`}};
+const dot=op=>{const T=6+rnd(5),R=[0,1,2].map(()=>{if(op==="add"){const a=1+rnd(4),b=1+rnd(4);return[a,b,a+b]}if(op==="sub"){const b=1+rnd(4),c=1+rnd(4);return[b+c,b,c]}const a=1+rnd(T-3),b=1+rnd(Math.min(T-a-1,9));return[a,b,T-a-b]}),n=R[2][2];
+  return{h:"How many dots are missing?",pic:cells(R.flat().map((x,k)=>k===8?null:dots(x)),3,"Grid of dots, row by row: "+R.flat().slice(0,8).join(", ")+", then a missing one"),opts:intOpts(n,[n-2,n-1,n+1,n+2,n+3]),why:op==="add"?`In each row, the first two boxes add up to the third: ${R[2][0]} + ${R[2][1]} = ${n}.`:op==="sub"?`In each row, take the second box from the first: ${R[2][0]} − ${R[2][1]} = ${n}.`:`Every row has ${T} dots in total: ${T} − ${R[2][0]} − ${R[2][1]} = ${n}.`}};
+const lay=xor=>{let R;do{R=[0,1,2].map(()=>{const a=1+rnd(31),b=1+rnd(31);return[a,b,xor?a^b:a|b]})}while(R.some(r=>r[0]===r[1]||!r[2]||!(r[0]&r[1])||r[2]===r[0]||r[2]===r[1]||lname(r[0]).split(" and ").length>3||lname(r[1]).split(" and ").length>3));
+  const ok=R[2][2],alt=xor?R[2][0]|R[2][1]:R[2][0]^R[2][1],o=[ok];for(const x of [alt,...mix([1,2,4,8,16]).map(b=>ok^b)])if(o.length<4&&x&&!o.includes(x))o.push(x);
+  return{h:"Which picture completes the grid?",pic:cells(R.flat().map((m,k)=>k===8?null:lines(m)),3,"Grid of line drawings, row by row: "+R.flat().slice(0,8).map(lname).join("; ")+"; then a missing one"),opts:mix(o).map(x=>({t:icon(lines(x),lname(x)),ok:x===ok})),why:xor?"In each row, put the first two pictures together, but lines that are in both disappear.":"In each row, put the first two pictures on top of each other to make the third."}};
+const PR=[2,3,5,7,11,13,17,19,23,29,31,37,41,43];
+const seq=(k,lo=1,hi=4)=>{let s,why,d=lo+rnd(hi-lo+1),a=1+rnd(8),c=[];
+  if(k==="add"){s=[0,1,2,3,4].map(i=>a+i*d);why=`Add ${d} each time.`;c=[d,-d]}
+  if(k==="sub"){a=d*4+1+rnd(9);s=[0,1,2,3,4].map(i=>a-i*d);why=`Take away ${d} each time.`;c=[d,-d,2*d]}
+  if(k==="mul"){a=1+rnd(5);s=[0,1,2,3,4].map(i=>a*d**i);why=`Multiply by ${d} each time.`;c=[-a*d**3,a*d**3,d]}
+  if(k==="grow"){const g=1+rnd(hi);s=[a];for(let i=0;i<5;i++)s.push(s[i]+d+i*g);why=`The steps grow by ${g} each time: ${[0,1,2,3,4].map(i=>d+i*g).join(", ")}.`;c=[g,-g,2*g]}
+  if(k==="fib"){s=[a,a+d];for(let i=2;i<6;i++)s.push(s[i-1]+s[i-2]);why="Add the last two numbers to get the next one.";c=[-1,d,-d]}
+  if(k==="alt"){const e=d+1+rnd(4);s=[a];for(let i=0;i<6;i++)s.push(s[i]+(i%2?e:d));why=`Add ${d}, then ${e}, and repeat.`;c=[d-e,1,-2]}
+  if(k==="sq"){const p=rnd(5);s=[1,2,3,4,5,6].map(i=>(i+a%3)**2+p);why=p?`Square numbers with ${p} added: the last is ${6+a%3} × ${6+a%3} + ${p}.`:`Square numbers: the last is ${6+a%3} × ${6+a%3}.`;c=[2,-2,-1]}
+  if(k==="cube"){const p=rnd(4);s=[1,2,3,4,5].map(i=>i**3+p);why=p?`Cube numbers with ${p} added: the last is 5 × 5 × 5 + ${p}.`:"Cube numbers: the last is 5 × 5 × 5.";c=[-25,11,-9]}
+  if(k==="x2"){const p=one([1,-1,2,3]);a=2+rnd(4);s=[a+(p<0?1:0)];for(let i=0;i<4;i++)s.push(s[i]*2+p);why=`Double it, then ${p<0?"take away 1":"add "+p}.`;c=[p,-p,2*p,-3*p]}
+  if(k==="dbl"){s=[a];for(let i=0;i<5;i++)s.push(s[i]+d*2**i);why=`The steps double each time: ${[0,1,2,3,4].map(i=>d*2**i).join(", ")}.`;c=[-d*8,d,-d]}
+  if(k==="two"){const e=2+rnd(5),b=20+rnd(20);s=[0,1,2,3,4,5,6].map(i=>i%2?b-(i-1)/2*e:a+i/2*(d+1));why=`Two patterns take turns: ${a}, ${a+d+1}, ${a+2*(d+1)}… adds ${d+1}, and ${b}, ${b-e}… takes away ${e}.`;c=[d,-d,1]}
+  if(k==="prime"){const j=rnd(7);s=PR.slice(j,j+6);why=`These are prime numbers, which only divide by 1 and themselves. After ${s[4]} comes ${s[5]}.`;c=[1,-1,2,3,4].filter(x=>!PR.includes(s[5]+x))}
+  const n=s[s.length-1];return{h:"Which number comes next?",pic:`<p class="conv">${s.slice(0,-1).map(x=>`<span>${x.toLocaleString("en-US")}</span>`).join("")}<span class="q">?</span></p>`,opts:intOpts(n,c.map(x=>n+x)),why}};
+const LAB=[
+  [()=>row([0,1]),()=>seq("add",1,2),()=>row([0,1,2])],
+  [()=>row([0,1,2]),()=>seq("add",2,5),()=>seq("sub",1,3)],
+  [()=>row([0,0,1]),()=>arrRow(4),()=>seq("add",5,11),()=>row([0,1,1])],
+  [()=>dot("add"),()=>row([0,1,2,3]),()=>seq("sub",4,9),()=>shp(1)],
+  [()=>arrGrid(4),()=>shp(1),()=>seq("mul",2,2),()=>dot("add")],
+  [()=>dot("sub"),()=>seq("grow",1,1),()=>shp(2),()=>arrGrid(4)],
+  [()=>shp(2),()=>seq("mul",3,4),()=>seq("grow",2,3),()=>dot("sub")],
+  [()=>seq("alt",1,5),()=>dot("total"),()=>shp(2),()=>arrRow(8)],
+  [()=>seq("fib",1,5),()=>arrRow(8),()=>dot("total"),()=>seq("alt",3,9)],
+  [()=>arrGrid(8),()=>seq("sq"),()=>shp(3),()=>seq("fib",2,7)],
+  [()=>lay(false),()=>seq("x2"),()=>shp(3),()=>arrGrid(8)],
+  [()=>lay(false),()=>seq("two",1,5),()=>seq("dbl",1,4),()=>seq("sq")],
+  [()=>lay(true),()=>seq("dbl",2,5),()=>shp(3),()=>seq("two",2,7)],
+  [()=>lay(true),()=>seq("cube"),()=>seq("two",3,8),()=>seq("x2")],
+  [()=>lay(true),()=>seq("prime"),()=>seq("dbl",3,7),()=>arrGrid(8),()=>seq("two",4,9)]];
+const labQs=l=>{const g=LAB[l-1],out=[],seen=new Set();let n=0,t=0;while(out.length<PER){const q=g[n%g.length](),id=q.pic+q.opts.map(o=>o.ok?o.t:"").join("");t++;if(seen.has(id)&&t<200)continue;seen.add(id);out.push(q);n++}return mix(out)};
+
+/* ---------- unit conversions */
+const num=x=>(x<0?"−":"")+Math.abs(x).toLocaleString("en-US",{maximumFractionDigits:3}),nice=x=>Math.abs(x)>=10?Math.round(x):Math.round(x*10)/10;
+const four=(ok,c,gap)=>{const o=[ok];for(const x of c)if(o.length<4&&o.every(y=>Math.abs(x-y)>=gap(x,y)))o.push(x);return o};
+const card=(a,b)=>`<p class="conv"><span>${a}</span><i aria-hidden="true">→</i><span class="q">? ${b}</span></p>`;
+const one1=u=>({feet:"foot",inches:"inch"}[u]||u.replace(/s$/,"")),cnt=(v,u)=>`${num(v)} ${v===1?one1(u):u}`;
+/* exact: big unit, small unit, how many small in one big */
+const M={h:["hours","minutes",60],mi:["minutes","seconds",60],d:["days","hours",24],w:["weeks","days",7],y:["years","months",12],m:["metres","cm",100],c:["cm","mm",10],k:["km","metres",1000],g:["kg","grams",1000],l:["litres","ml",1000],t:["tonnes","kg",1000]};
+const exact=(k,vals,back)=>()=>{const [A,b,f]=M[k],v=one(vals),w=Math.round(v*f*1000)/1000,x=back?w:v,ok=back?v:w,to=back?A:b,from=back?b:A,ten=[10,100,1000].includes(f);
+  const c=ten?mix([ok*10,ok/10,ok*100,ok/100]):mix(back?[v+1,v+2,v-1,v*2]:[w+f,w-f,v*10,v*100,w+2*f]);
+  const o=four(ok,[...c,ok*5,ok*2,ok*3].map(y=>Math.round(y*1000)/1000).filter(y=>y>0&&y!==x),()=>.0009);
+  return{h:`How many ${to} are in ${cnt(x,from)}?`,pic:card(cnt(x,from),to),opts:mix(o).map(y=>({t:cnt(y,to),ok:y===ok})),why:back?`There are ${num(f)} ${b} in 1 ${one1(A)}, so ${num(x)} ÷ ${num(f)} = ${num(ok)}.`:`There are ${num(f)} ${b} in 1 ${one1(A)}, so ${num(v)} × ${num(f)} = ${num(ok)}.`}};
+const W={ci:["cm","inches",1/2.54,[10,20,30,50,100,180]],ic:["inches","cm",2.54,[2,6,10,12,20,32,55]],km:["km","miles",.621371,[5,10,20,30,50,80,100,200,400]],mk:["miles","km",1.609344,[3,5,10,20,26,50,60,100,300]],kp:["kg","pounds",2.204623,[2,5,10,20,50,70,90]],pk:["pounds","kg",.453592,[5,10,20,50,100,150,200]],
+  mf:["metres","feet",3.28084,[2,5,10,20,50,100]],fm:["feet","metres",.3048,[6,10,20,50,100,300]],lg:["litres","US gallons",.264172,[10,20,40,50,100]],gl:["US gallons","litres",3.785412,[2,5,10,15,20]],sk:["km/h","mph",.621371,[30,50,80,100,120,160]],ks:["mph","km/h",1.609344,[20,30,50,70,100]],go:["grams","ounces",.035274,[100,200,250,500]],og:["ounces","grams",28.34952,[2,4,8,12]],
+  ms:["metres per second","km/h",3.6,[5,10,15,20,25,30]],sm:["km/h","metres per second",1/3.6,[18,36,54,72,90,108]],ha:["hectares","acres",2.471054,[2,5,10,20,50]],ah:["acres","hectares",.404686,[10,20,50,100]]};
+const world=(k,tight)=>()=>{const [f,t,r,vals]=W[k],v=one(vals),ok=nice(v*r),m=tight?[1.2,.82,1.42,.66]:[1.3,.72,1.6,.5],o=four(ok,tight?mix(m).map(x=>nice(v*r*x)):[nice(v/r),...mix(m.map(x=>nice(v*r*x)))],(x,y)=>Math.max(x,y)*(tight?.1:.15)),s=+r.toPrecision(3);
+  return{h:`About how many ${t} is ${cnt(v,f)}?`,pic:card(cnt(v,f),t),opts:mix(o).map(x=>({t:cnt(x,t),ok:x===ok})),why:`Multiply by ${s}: ${num(v)} × ${s} is about ${num(ok)}.`}};
+const temp=(toF,tight)=>()=>{const v=one(toF?[-10,0,5,10,15,20,25,30,35,40]:[14,32,41,50,59,68,77,86,95,104]),ok=Math.round(toF?v*1.8+32:(v-32)/1.8),A=toF?"°C":"°F",b=toF?"°F":"°C",u=(x,z)=>num(x)+" "+z,wrong=toF?[v*2,Math.round(v*1.8)]:[v-32,Math.round(v/1.8)];
+  return{h:`What is ${u(v,A)} in ${b}?`,pic:card(u(v,A),b),opts:mix(four(ok,mix(tight?[ok+5,ok-5,ok+9,ok-9,...wrong]:[ok+10,ok-10,ok+20,ok-20,...wrong]),()=>4)).map(x=>({t:u(x,b),ok:x===ok})),why:toF?`Multiply by 1.8, then add 32: ${num(v)} × 1.8 + 32 = ${u(ok,b)}.`:`Take away 32, then divide by 1.8: (${num(v)} − 32) ÷ 1.8 = ${u(ok,b)}.`}};
+const I=[1,2,3,4,5],J=[2,3,4,5,6,7,8,9],H=[1.5,2.5,3.5,4.5,7.5];
+const SWAP=[
+  [exact("m",I),exact("c",I),exact("h",[1,2,3]),exact("w",[1,2,3])],
+  [exact("k",I),exact("g",I),exact("l",I),exact("h",[2,3,4,5]),exact("d",[1,2,3])],
+  [exact("m",J,1),exact("k",J,1),exact("g",J,1),exact("mi",[2,3,4,5],1),exact("c",J,1)],
+  [exact("m",H),exact("k",H),exact("l",H),exact("g",H),exact("h",[1.5,2.5,3.5])],
+  [exact("g",[.2,.4,.6,.75,.8]),exact("k",[.3,.5,.7,1.2],1),exact("l",[.25,.4,.6,1.8],1),exact("t",[1.5,2.4,3.2]),exact("d",[3,4,5,7]),exact("y",[2,3,4,5,8])],
+  [world("ci"),world("ic"),world("ic"),world("ci"),exact("k",[.05,.12,.4])],
+  [world("km"),world("mk"),world("km"),world("ic")],
+  [world("kp"),world("pk"),world("kp"),world("mk")],
+  [world("mf"),world("fm"),world("mf"),world("pk")],
+  [world("lg"),world("gl"),world("sk"),world("ks")],
+  [temp(true),temp(false),world("sk"),temp(true)],
+  [world("go"),world("og"),temp(false),world("fm"),world("gl")],
+  [world("km",1),world("pk",1),world("mf",1),temp(false,1),world("lg",1)],
+  [world("ms"),world("sm"),world("ha"),world("ah"),world("og",1)],
+  [world("ms",1),world("sm",1),world("ah",1),world("ha",1),world("go",1),temp(true,1),temp(false,1),world("fm",1),world("mk",1),world("kp",1)]];
+const swapQs=l=>{const g=mix(SWAP[l-1]),out=[],seen=new Set();let n=0,t=0;while(out.length<PER){const q=g[n%g.length]();t++;n++;if(seen.has(q.h)&&t<300)continue;seen.add(q.h);out.push(q)}return mix(out)};
+
+/* ---------- the four games */
 const GAMES={
-  flags:{name:"Flags",text:"Name the country. 15 flags, 10 seconds each.",sec:10,make:flagQs,get art(){return `<img src="${flag("BR")}" alt="">`}},
-  angle:{name:"Guess the Angle",text:"Slide to your best estimate. 10 angles, and the closest guess scores most.",sec:20,make:angleQs,art:anglePic(62,10,"")},
-  patterns:{name:"Brain Lab",text:"Crack the pattern. 10 puzzles, 40 seconds each.",sec:40,make:patternQs,art:grid([0,1,2,1,2,0,2,0,null].map(x=>x===null?null:shape(x,0)),"")}
+  flags:{name:"Flags",text:"Name the country from its flag, from world famous to rarely seen.",sec:l=>lerp(15,9,l),make:flagQs,get art(){return`<img src="${flag("BR")}" alt="">`},stages:["Famous flags","Well-known flags, with more similar choices","Countries from every region","Find the right flag for a country","The rarest flags in the world"]},
+  angle:{name:"Guess the Angle",text:"Slide to your best estimate. Each level asks you to be more exact.",sec:l=>lerp(25,14,l),make:angleQs,art:anglePic(62,10,""),stages:["Simple angles, with a 90° guide at first","Turned angles","Any angle, with shorter lines","Angles bigger than 180° join in","Short lines, within 8 or 9 degrees"]},
+  lab:{name:"Brain Lab",text:"Spot the rule and complete the pattern.",sec:l=>l<6?30:l<11?40:55,make:labQs,art:cells([0,1,2,1,2,0,2,0,null].map(x=>x===null?null:shape([x,0])),3,""),stages:["Repeating patterns and counting","Grids of dots, arrows and shapes","Two rules at once","Hidden steps and layered pictures","Mixed rules for experts"]},
+  convert:{name:"Unit Swap",text:"From metres and minutes to miles, pounds and °F.",sec:l=>l<4?15:20,make:swapQs,art:`<svg viewBox="0 0 186 88" aria-hidden="true"><g font-size="25" font-weight="600" text-anchor="middle"><text x="32" y="53" fill="#f5f7fa">km</text><text x="146" y="53" fill="#e8c36a">miles</text></g><path d="M66 36H94M87 29L94 36L87 43M94 54H66M73 47L66 54L73 61" fill="none" stroke="#3a6cf0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,stages:["Metres, kilos and hours","Decimals, inches and cm","Miles, pounds and feet","Gallons, speed and temperature","Close answers and expert units"]}
 };
+const STAR="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.300 5.800 21l1.600-7L2 9.200l7.100-.6z",stars=(n,s=16)=>[1,2,3].map(i=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><path d="${STAR}" fill="${i<=n?"#e8c36a":"#4a5368"}"/></svg>`).join("");
 let G=null,tick=null;
 const stop=()=>{clearInterval(tick);tick=null};
-function menu(){stop();G=null;
-  app.innerHTML=`<h1 style="font-size:clamp(34px,6vw,50px)">Picture games</h1><p class="lead">Short, fast rounds away from the 18 subjects. Answer quickly for more points.</p>
-  <div class="games">${Object.entries(GAMES).map(([k,g])=>`<button class="g" data-k="${k}"><span class="art">${g.art}</span><h2>${g.name}</h2><p>${g.text}</p><span class="best">${best[k]?`Your best: ${best[k].toLocaleString()}`:"Not played yet"}</span></button>`).join("")}
+function menu(){stop();G=null;scrollTo(0,0);
+  app.innerHTML=`<h1 style="font-size:clamp(34px,6vw,50px)">Games</h1><p class="lead">Quick challenges away from the 18 subjects. Each game has ${LEVELS} levels that get harder step by step. ${where==="account"?"Your levels are saved to your account.":where==="offline"?"Your account can't be reached right now, so your levels are saved on this device for the moment.":"Your levels are saved on this device. Log in to keep them everywhere."}</p>
+  <div class="games">${Object.entries(GAMES).map(([k,g])=>`<button class="g" data-k="${k}"><span class="art">${g.art}</span><h2>${g.name}</h2><p>${g.text}</p><span class="best">${done(k)?`${done(k)} of ${LEVELS} levels · ${total(k).toLocaleString()} points`:"Start at Level 1"}</span></button>`).join("")}
   <div class="g soon"><span class="art"><svg viewBox="0 0 90 60" aria-hidden="true"><rect x="8" y="8" width="74" height="44" rx="10" fill="none" stroke="#a4adbd" stroke-width="4" stroke-dasharray="8 6"/><text x="45" y="39" text-anchor="middle" font-size="24" fill="#a4adbd">?</text></svg></span><h2>Guess the Logo</h2><p>Coming soon.</p></div></div>`;
-  app.querySelector(".games").onclick=e=>{const b=e.target.closest("button");if(b)start(b.dataset.k)}}
-function start(k){G={k,name:GAMES[k].name,sec:GAMES[k].sec,qs:GAMES[k].make(),i:0,pts:0,good:0};ask()}
-const top_=()=>`<div class="bar"><span>${G.name} · ${G.i+1} of ${G.qs.length}</span><b>${G.pts.toLocaleString()} points</b></div><div class="time"><i id="t"></i></div>`;
+  app.querySelector(".games").onclick=e=>{const b=e.target.closest("button");if(b)map(b.dataset.k)}}
+function map(k){stop();G=null;scrollTo(0,0);const g=GAMES[k];
+  app.innerHTML=`<button class="btn q" id="b">‹ All games</button><h1 style="font-size:clamp(32px,6vw,46px);margin-top:20px">${g.name}</h1><p class="lead" style="margin-bottom:18px">${done(k)} of ${LEVELS} levels passed · ${total(k).toLocaleString()} points. </p>
+  <div class="path" id="p">${Array.from({length:LEVELS},(_,i)=>{const l=i+1,pr=premium(k,l),o=open_(k,l)&&!pr,x=prog(k).best[l]?.stars||0;return`<button class="lv ${x?"done":o?"open":""}" data-l="${l}" ${o||pr?"":"disabled"} aria-label="Level ${l}, ${x?`passed with ${x} star${x>1?"s":""}`:o?"open":pr?"Premium":"locked"}"><span class="o">${l}</span><span class="st">${pr?`<span class="tag">Premium</span>`:x?stars(x):""}</span></button>`}).join("")}</div>
+  <p class="note" id="nt" role="status"></p>
+  <p class="rule"><b>To pass:</b> 8 of 10 right in levels 1–5, and all 10 right from level 6.</p><ul class="stages">${g.stages.map((s,i)=>`<li><b>Levels ${i*3+1}–${i*3+3}</b> ${s}</li>`).join("")}</ul>`;
+  $("b").onclick=menu;$("p").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const l=+b.dataset.l;if(premium(k,l)){$("nt").textContent=`Levels ${FREE+1}–${LEVELS} are part of Exam Challenge Premium, launching soon.`;return}start(k,l)}}
+function start(k,l){const g=GAMES[k];G={k,l,name:g.name,sec:g.sec(l),qs:g.make(l),i:0,pts:0,good:0};ask()}
+const top_=()=>`<div class="bar"><span>${G.name} · Level ${G.l} · ${G.i+1} of ${G.qs.length}</span><b>✓ ${G.good}</b></div><div class="time"><i id="t"></i></div>`;
 function clock(end){const t0=performance.now();stop();tick=setInterval(()=>{const l=1-(performance.now()-t0)/1000/G.sec;if(l<=0){stop();end(G.sec);return}$("t").style.transform=`scaleX(${l})`},60);return()=>(performance.now()-t0)/1000}
 /* 150, 130 or 110 points: first 30%, next 30%, rest of the time */
 const speed=s=>s<=G.sec*.3?150:s<=G.sec*.6?130:110;
+const leave=()=>map(G.k);
 async function ask(){const q=G.qs[G.i],me=G;scrollTo(0,0);
   if(G.k==="angle")return askAngle(q);
-  app.innerHTML=`<div class="play">${top_()}<div class="box"><h2>${q.h}</h2><div class="pic">${q.pic}</div><div class="opts" id="o">${q.opts.map((o,i)=>`<button data-i="${i}">${o.t}</button>`).join("")}</div><div class="say" id="s" role="status"></div></div><div class="row"><button class="btn q" id="x">Leave game</button></div></div>`;
-  $("x").onclick=menu;
-  const im=app.querySelector(".pic img");if(im)try{await im.decode()}catch(e){}
+  app.innerHTML=`<div class="play">${top_()}<div class="box"><h2>${q.h}</h2>${q.pic?`<div class="pic">${q.pic}</div>`:""}<div class="opts ${q.flags?"fl":""}" id="o">${q.opts.map((o,i)=>`<button data-i="${i}">${o.t}</button>`).join("")}</div><div class="say" id="s" role="status"></div></div><div class="row"><button class="btn q" id="x">Leave level</button></div></div>`;
+  $("x").onclick=leave;
+  try{await Promise.all([...app.querySelectorAll(".box img")].map(i=>i.decode()))}catch(e){}
   if(G!==me||me.qs[me.i]!==q||!$("o"))return;
-  let done=false;const end=(s,pick)=>{if(done)return;done=true;stop();const ok=pick!=null&&q.opts[pick].ok,p=ok?speed(s):0;G.pts+=p;if(ok)G.good++;
+  let over=false;const end=(s,pick)=>{if(over)return;over=true;stop();const ok=pick!=null&&q.opts[pick].ok;if(ok){G.pts+=speed(s);G.good++}
     [...$("o").children].forEach((b,i)=>{b.disabled=true;b.className=q.opts[i].ok?"ok":i===pick?"no":"dim"});
-    $("s").innerHTML=`${ok?`Correct! +${p}`:pick==null?"Time's up!":"Not quite."} <span>${q.why}</span>`;next()};
+    const w=q.flags&&pick!=null&&!ok?` You chose ${q.opts[pick].n}.`:"";
+    $("s").innerHTML=`${ok?`Correct! +${speed(s)}`:pick==null?"Time's up!":"Not quite."} <span>${q.flags&&!ok?`The green one is the flag of ${q.opts.find(o=>o.ok).n}.`:q.why}${w}</span>`;next()};
   const now=clock(s=>end(s,null));$("o").onclick=e=>{const b=e.target.closest("button");if(b)end(now(),+b.dataset.i)}}
 function askAngle(q){
-  app.innerHTML=`<div class="play">${top_()}<div class="box"><h2>How big is this angle?</h2><div class="pic">${anglePic(q.angle,q.turn,"An angle to estimate")}</div><div class="val"><span id="v">90</span>°</div><label for="r" style="position:absolute;left:-9999px">Your estimate in degrees</label><input type="range" id="r" min="0" max="180" value="90"><button class="btn" id="go" style="width:100%">Lock in my guess</button><div class="say" id="s" role="status"></div></div><div class="row"><button class="btn q" id="x">Leave game</button></div></div>`;
-  $("x").onclick=menu;const r=$("r");r.oninput=()=>$("v").textContent=r.value;let done=false;
-  const end=()=>{if(done)return;done=true;stop();const g=+r.value,d=Math.abs(g-q.angle),p=Math.max(0,150-d*5);G.pts+=p;if(d<=5)G.good++;r.disabled=true;$("go").remove();
-    $("s").innerHTML=`${d===0?"Exactly right!":d<=5?"So close!":d<=15?"Good eye.":"Not this time."} +${p} <span>It's ${q.angle}°${d?`, and you were ${d}° away`:""}.</span>`;next()};
+  app.innerHTML=`<div class="play">${top_()}<div class="box"><h2>How big is the angle marked in gold?</h2><p class="sub">Get within ${q.tol}° to score.${q.guide?" The dotted line shows 90°.":""}</p><div class="pic">${anglePic(q.angle,q.turn,"An angle to estimate",q.arm,q.guide&&q.angle!==90)}</div><div class="val"><span id="v">${q.max/2}</span>°</div><label for="r" style="position:absolute;left:-9999px">Your estimate in degrees</label><input type="range" id="r" min="0" max="${q.max}" value="${q.max/2}"><button class="btn" id="go" style="width:100%">Lock in my guess</button><div class="say" id="s" role="status"></div></div><div class="row"><button class="btn q" id="x">Leave level</button></div></div>`;
+  $("x").onclick=leave;const r=$("r");r.oninput=()=>$("v").textContent=r.value;let over=false;
+  const end=()=>{if(over)return;over=true;stop();const d=Math.abs(+r.value-q.angle),ok=d<=q.tol,p=ok?Math.round(150-50*d/q.tol):0;if(ok){G.pts+=p;G.good++}r.disabled=true;$("go").remove();
+    $("s").innerHTML=`${d===0?"Exactly right!":ok?"Good eye!":"Not this time."}${ok?` +${p}`:""} <span>It's ${q.angle}°${d?`, and you were ${d}° away`:""}.</span>`;next()};
   clock(end);$("go").onclick=end}
-function next(){const l=G.i===G.qs.length-1,b=document.createElement("button");b.className="btn";b.textContent=l?"See my score":"Next";b.onclick=()=>{if(l)finish();else{G.i++;ask()}};app.querySelector(".row").prepend(b);b.focus({preventScroll:true});b.scrollIntoView({block:"nearest"})}
-function finish(){const {k,pts,good,qs,name}=G,old=best[k]||0,nb=pts>old;if(nb){best[k]=pts;keep()}
-  app.innerHTML=`<div class="play"><div class="box end"><h2>${name}</h2><div class="n">${pts.toLocaleString()}</div><p>${k==="angle"?`${good} of ${qs.length} within 5 degrees`:`${good} of ${qs.length} correct`} · maximum ${(qs.length*150).toLocaleString()}</p><p style="color:var(--gold);font-weight:500;margin-top:8px">${nb&&old?"New personal best!":nb?"Your first score is set.":`Your best: ${old.toLocaleString()}`}</p><div class="row" style="justify-content:center"><button class="btn" id="a">Play again</button><button class="btn q" id="m">All games</button></div></div></div>`;
-  $("a").onclick=()=>start(k);$("m").onclick=menu}
+function next(){const l=G.i===G.qs.length-1,b=document.createElement("button");b.className="btn";b.textContent=l?"See my result":"Next";b.onclick=()=>{if(l)finish();else{G.i++;ask()}};app.querySelector(".row").prepend(b);b.focus({preventScroll:true});b.scrollIntoView({block:"nearest"})}
+function finish(){const {k,l,pts,good,name}=G,n=need(l),st=good<n?0:n<PER?1+good-n:pts>=1400?3:pts>=1250?2:1,b=prog(k).best,old=b[l];
+  if(st){b[l]={stars:Math.max(st,old?.stars||0),pts:Math.max(pts,old?.pts||0)};keep();if(db)send(k,l).then(()=>{where="account"},()=>{where="offline"})}
+  const more=l<LEVELS&&!premium(k,l+1);scrollTo(0,0);
+  app.innerHTML=`<div class="play"><div class="box end"><h2>${name} · Level ${l}</h2><div class="n">${good}/${PER}</div><div style="margin:10px 0">${stars(st,34)}</div><p style="font-weight:500">${st?(more?`Passed! Level ${l+1} is open.`:l<LEVELS?`You've passed every free level. Brilliant! Level ${l+1} is part of Premium, launching soon.`:"You've passed the last level. Brilliant!"):`You need ${n===PER?"all "+PER:n} to pass. ${n-good===1?"So close, just one more!":"Every try makes you sharper."}`}${st&&n===PER&&st<3?" Answer faster for more stars.":""}</p>${st?`<p style="color:var(--gold)">${pts.toLocaleString()} points${old&&pts>old.pts?", a new best":""}</p>`:""}<div class="row" style="justify-content:center">${st&&more?`<button class="btn" id="n">Level ${l+1}</button>`:""}<button class="btn ${st&&more?"q":""}" id="a">${st?"Play again":"Try again"}</button><button class="btn q" id="m">All levels</button></div></div></div>`;
+  if($("n"))$("n").onclick=()=>start(k,l+1);$("a").onclick=()=>start(k,l);$("m").onclick=()=>map(k)}
 app.innerHTML="<p>Loading…</p>";
-fetch("flags.json").then(r=>r.json()).then(a=>{a.forEach(([c,x])=>F[c.toUpperCase()]="data:image/svg+xml,"+encodeURIComponent(x));menu()}).catch(()=>{app.innerHTML="<p>The flags couldn't load. Please reload the page.</p>"});
+fetch("flags.json").then(r=>r.json()).then(a=>{a.forEach(([c,x])=>F[c.toUpperCase()]="data:image/svg+xml,"+encodeURIComponent(x));return load()}).then(menu).catch(()=>{app.innerHTML="<p>The games couldn't load. Please reload the page.</p>"});
 }
 </script>
 </body>
