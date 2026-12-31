@@ -129,6 +129,7 @@ main{max-width:1140px;margin:auto;padding:28px max(16px,4vw) 72px}
 .dots{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:5px;margin:14px 0 20px}
 .dots i{height:10px;border-radius:99px;background:rgb(240 242 247/.15)}
 .dots i.ok{background:var(--mint)}.dots i.bad{background:var(--bad)}.dots i.now{background:var(--sun)}
+.qpic{display:block;margin:0 auto 22px;width:auto;height:auto;max-width:100%;max-height:260px}.miss .qpic{margin:10px 0;max-height:150px;background:var(--card,#1a1f29);border-radius:10px}
 .q{padding:clamp(20px,4vw,34px)}
 .q .num{font-weight:600;color:var(--coral)}
 .q h2{font-size:clamp(25px,3.8vw,34px);margin:8px 0 22px;line-height:1.2}
@@ -591,6 +592,7 @@ async function startExam(no,l){
 async function nextQ(e){const q=await rpc("get_question",{p_exam:e.id});e.i=q.position-1;e.qs[e.i]={...q,limit:q.time_limit};e.qStart=Date.now()-(q.time_limit-q.time_left)*1000}
 const leaveExam=to=>modal(`<h3>Leave this exam?</h3><p>Your answers so far won't count.</p><div class="row"><button class="btn coral" id="mq">Leave</button><button class="btn" id="mx">Keep going</button></div>`,()=>{$("mq").onclick=()=>{closeModal();exam=null;go(to)};$("mx").onclick=closeModal});
 
+const pic=q=>q.picture?`<img class="qpic" src="data:image/svg+xml,${encodeURIComponent(q.picture)}" alt="${esc(q.picture_alt||"")}">`:"";
 function examView(){
   const e=exam,q=e.qs[e.i],a=e.ans[e.i],ok=e.ans.filter(x=>x&&x.ok).length,bad=e.ans.filter(x=>x&&!x.ok).length,c=CATS[e.no-1];
   app.innerHTML=`<div class="exam">
@@ -600,7 +602,7 @@ function examView(){
    <div class="card q">
      <span class="num">Question ${e.i+1} of ${e.n}${a&&a.ok?`<span class="pts">+${a.pts} points</span>`:""}</span>
      ${a?"":`<div class="timer" aria-label="Time left"><div class="tb"><i id="tbar"></i></div><span id="tsec">${q.limit}</span></div>`}
-     <h2>${esc(q.question)}</h2>
+     <h2>${esc(q.question)}</h2>${pic(q)}
      <div class="opts" id="opts">${q.options.map((o,k)=>{let cls="";if(a){cls=o===a.right?"right":o===a.pick?"wrong":"dim"}
        return `<button class="opt ${cls}" data-k="${k}" ${a?"disabled":""}><span class="k">${"ABCD"[k]}</span><span>${esc(o)}</span></button>`}).join("")}</div>
      ${a?`<div class="ex ${a.ok?"ok":"no"}"><b>${a.ok?`Correct! ${fmtT(a.t)}`:a.timeout?"Time's up!":"Not quite."}</b>${a.ok?"":`The answer is <strong>${esc(a.right)}</strong>. `}${esc(a.why)}</div>
@@ -665,7 +667,7 @@ function result(){
      ${!gate&&r.pass&&next<=LEVELS&&!canNext?`<p style="opacity:.85">${next>FREE_MAX?`Level ${next} is part of Premium, launching soon.`:`Level ${next} is unlocked and its questions are on the way.`}</p>`:""}
    </div>
    <div class="card miss">${r.missed.length?`<h2>What to learn next</h2>
-     <ol>${r.missed.map(({q,a})=>`<li><b>${esc(q.question)}</b><br>${a.timeout?"Time ran out":`You said: ${esc(a.pick)}`} · <span class="a">Answer: ${esc(a.right)}</span><br><span class="e">${esc(a.why)}</span></li>`).join("")}</ol>`
+     <ol>${r.missed.map(({q,a})=>`<li><b>${esc(q.question)}</b>${pic(q)}<br>${a.timeout?"Time ran out":`You said: ${esc(a.pick)}`} · <span class="a">Answer: ${esc(a.right)}</span><br><span class="e">${esc(a.why)}</span></li>`).join("")}</ol>`
      :`<h2>A perfect exam</h2><p>All ${r.of} questions right${r.tries>1?` after ${r.tries} attempts. That persistence paid off.`:` on your first attempt.`}</p>`}</div>
   </div>`;
   if(canNext)$("nx").onclick=()=>startExam(r.no,next);
