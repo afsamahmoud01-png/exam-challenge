@@ -407,7 +407,6 @@ async function drawBoard(el,community){
     const ic=x=>{if(/^s\d+$/.test(x.main_icon)&&x.icon_levels>0)return subSvg(+x.main_icon.slice(1),26,x.icon_levels);const a=ACH.findIndex(a=>"a-"+a[0]===x.main_icon);if(a>=0)return medal(a,true,28);return rankSvg(RANKS.reduce((k,q,i)=>x.levels_passed>=q[1]?i:k,0),26)};
     el.innerHTML=rows.length?rows.map(x=>{const u=x.photo_path&&ph[paths.indexOf(x.photo_path)];return `<div class="${x.username===member.username?"me":""}"><b>${x.place}</b><span class="pic">${u?`<img src="${esc(u)}" alt="">`:avatar(x.avatar,34)}</span><span class="who">${ic(x)}<span><b>${esc(x.username)}</b><small>${esc(titleFor(x.title_category,x.title_levels)||RANKS[0][0])}</small></span></span><b class="p">${x.xp.toLocaleString()} XP</b></div>`}).join(""):`<p style="color:var(--soft)">Nobody here yet. Be the first.</p>`;
   }catch(e){el.innerHTML=`<p class="err">${esc(e.message)}</p>`}}
-function top(){app.innerHTML=`<div class="greet"><div><h1>Leaderboard</h1><p>The top 100 players by XP.</p></div></div><div class="lb" id="lb"></div>`;drawBoard($("lb"),null)}
 let cfil="all";
 function comms(){
   const list=COMMS.filter(c=>cfil==="all"||(cfil==="mine"?joined(c.id):c.type===+cfil));
@@ -441,10 +440,10 @@ function pickStatus(id){const x=statusItems().find(x=>x.id===id),f=S.feat.includ
 function nav(){
   const on=(...v)=>v.includes(view.v)?"on":"",p=S.player;
   $("nav").innerHTML=p?`<button class="pill ${on("arena","cat","exam","result")}" id="nArena">Arena</button><button class="pill" id="nGames">Games</button>
-    <button class="pill ${on("comms","comm")}" id="nComm">Communities</button><button class="pill ${on("top")}" id="nTop">Leaders</button>
+    <button class="pill ${on("comms","comm")}" id="nComm">Communities</button>
     ${member?`<button class="pill ${on("dash")}" id="nDash">${mainItem().svg(30)}<span class="nt">${esc(p.name)}<small>${myTitle()}</small></span></button>`:`<button class="pill ${on("signup","login")}" id="nUp">Sign up</button>`}`:`<button class="pill" id="nIn">Log in</button>`;
   const w=(id,v)=>{if($(id))$(id).onclick=()=>exam?leaveExam({v}):go({v})};
-  w("nArena","arena");if($("nGames"))$("nGames").onclick=()=>exam?leaveExam({v:"games"}):go({v:"games"});w("nComm","comms");w("nTop","top");w("nDash","dash");w("nUp","signup");w("nIn","login");
+  w("nArena","arena");if($("nGames"))$("nGames").onclick=()=>exam?leaveExam({v:"games"}):go({v:"games"});w("nComm","comms");w("nDash","dash");w("nUp","signup");w("nIn","login");
 }
 function go(v){if(v.v==="games"){location.href="games.html";return}view=v;render();scrollTo({top:0})}
 
@@ -712,7 +711,7 @@ function render(){
   if(view.v==="dash"&&!member)view={v:"arena"};if(member&&open.slice(0,4).includes(view.v))view={v:"arena"};
   if(view.v==="exam"&&!exam)view={v:"arena"};
   nav();
-  ({onboard,arena,cat:catView,exam:examView,result,dash,comms,comm,top,login,mail,newpass,signup:signupView,signup2})[view.v]();
+  ({onboard,arena,cat:catView,exam:examView,result,dash,comms,comm,login,mail,newpass,signup:signupView,signup2})[view.v]();
 }
 $("home").onclick=()=>exam?leaveExam({v:"arena"}):go({v:"arena"});
 

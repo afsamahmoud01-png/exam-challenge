@@ -50,6 +50,11 @@ input[type=range]{width:100%;height:44px;accent-color:var(--gold);margin:8px 0 4
 .stages{list-style:none;margin:20px 0 0;padding:0;color:var(--soft);display:grid;gap:6px}.stages li{display:grid;grid-template-columns:118px minmax(0,1fr)}.stages b{color:var(--t);font-weight:500}
 .wpic{overflow:hidden;margin-bottom:12px;border-radius:14px;background:var(--deep);display:grid;place-items:center}.wpic img{display:block;max-width:100%;max-height:min(46vh,420px);transition:filter .5s}.cr{display:block;margin-top:8px;font-size:13px;font-weight:400;color:var(--soft)}.cr a{color:#8fb0ff}@media(prefers-reduced-motion:reduce){.wpic img{transition:none}}.opts.fl button{padding:12px}.opts.fl img{width:100%;max-width:190px;border-radius:5px;display:block}.clues{display:grid;gap:8px;margin-bottom:12px}.clues p{display:flex;gap:12px;align-items:baseline;background:var(--deep);border:1px solid var(--line);border-radius:12px;padding:11px 14px}.clues b{flex:none;color:var(--gold);font-weight:500;white-space:nowrap;font-size:15px}.clues .off{color:var(--soft);border-style:dashed}[hidden]{display:none!important}
 .tag{font-size:11px;font-weight:600;color:var(--gold);line-height:16px}.note{color:var(--gold);font-weight:500;margin-top:14px;min-height:26px}.rule{margin-top:4px}.rule b{font-weight:600}
+.shelf{font-size:24px;margin:30px 0 14px}.shelf:first-of-type{margin-top:0}
+.pic .scene{width:min(100%,430px);background:var(--deep);border-radius:12px}.done .x{opacity:.16}.done .hole{display:none}.flash{animation:hide .3s var(--s) forwards}.done .flash{animation:none}@keyframes hide{to{opacity:0}}
+.play.wide{max-width:860px}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}.two .scene{width:100%;max-height:42vh;background:var(--deep);border-radius:12px;border:1px solid var(--line);touch-action:manipulation}.two [data-i]{cursor:pointer;outline-offset:-2px}.rings{pointer-events:none}
+.mem{display:grid;grid-template-columns:repeat(var(--w),1fr);gap:clamp(6px,1.6vw,10px);max-width:380px;margin:auto}.mem button{aspect-ratio:1;border:0;border-radius:12px;background:var(--up);padding:0;font-size:22px;font-weight:600;color:var(--deep);transition:background .15s;touch-action:manipulation}.mem .lit{background:var(--gold)}.mem .hit{background:var(--mint)}.mem .bad{background:var(--bad)}.mem .missed{background:var(--gold)}
+.pic .puz{width:min(100%,270px)}.opts.pc button{padding:8px}.opts.pc svg{width:min(100%,88px);height:auto;border-radius:6px;display:block}
 .sub{color:var(--soft);margin:-8px 0 14px}
 .end{text-align:center}.end .n{font-size:clamp(64px,14vw,104px);font-weight:600;color:var(--gold);line-height:1}
 </style>
@@ -239,6 +244,118 @@ const worldQs=l=>{const all=WORLD.flatMap((g,i)=>g.map(w=>({w,l:i+1}))),same=l<3
     const a=where_?w[1]:w[0];return{world:w[0],lvl:l,where:where_,blur:4.5+(l-1)*1.15,h:where_?"Which country is this in?":"Which landmark is this?",opts:mix([a,...o]).map(x=>({t:x,ok:x===a})),n:w[0],c:w[1],why:w[3]}})};
 const packs={},pack=l=>packs[l]??=fetch(`world/${l}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete packs[l];throw e});
 
+/* ---------- little pictures shared by Spot the Difference and Quick Count */
+const PAINT={red:"#ff5f5f",blue:"#4d8dff",yellow:"#ffd84d",green:"#1fae73",white:"#f5f7fa"},PN=Object.keys(PAINT);
+const SPR={
+  star:["stars",c=>`<path d="M0-19L5.500-6.500 19-5.300 8.800 3.600 12 17 0 9.800-12 17-8.800 3.600-19-5.300-5.500-6.500Z" fill="${c}"/>`],
+  balloon:["balloons",c=>`<path d="M0 11Q5 15 0 21" fill="none" stroke="#a4adbd" stroke-width="2"/><ellipse cy="-5" rx="13" ry="16" fill="${c}"/><ellipse cx="-5" cy="-11" rx="3" ry="4.500" fill="#fff" opacity=".45"/>`],
+  flower:["flowers",c=>[0,72,144,216,288].map(a=>`<circle cy="-11" r="7.500" fill="${c}" transform="rotate(${a})"/>`).join("")+`<circle r="6" fill="#7a4a21"/>`],
+  butterfly:["butterflies",c=>`<g fill="${c}"><ellipse cx="-10" cy="-7" rx="9" ry="10"/><ellipse cx="10" cy="-7" rx="9" ry="10"/><ellipse cx="-8" cy="9" rx="7" ry="8"/><ellipse cx="8" cy="9" rx="7" ry="8"/></g><rect x="-2" y="-13" width="4" height="28" rx="2" fill="#a4adbd"/><path d="M-1-13L-5-19M1-13L5-19" stroke="#a4adbd" stroke-width="1.800" stroke-linecap="round"/>`],
+  tree:["trees",c=>`<rect x="-3.500" y="6" width="7" height="14" fill="#9a6a3c"/><path d="M0-20L15 9H-15Z" fill="${c}"/>`],
+  house:["houses",c=>`<rect x="-13" y="-4" width="26" height="22" fill="${c}"/><path d="M-18-3L0-19 18-3Z" fill="#8b5a3c"/><rect x="-8" y="5" width="8" height="13" fill="#0f1218"/>`],
+  mushroom:["mushrooms",c=>`<path d="M-6 2H6L8 18H-8Z" fill="#e6d8bd"/><path d="M-18 3Q-16-18 0-18T18 3Z" fill="${c}"/><circle cx="-7" cy="-6" r="3" fill="#0f1218" opacity=".35"/><circle cx="6" cy="-9" r="3.500" fill="#0f1218" opacity=".35"/>`],
+  fish:["fish",c=>`<path d="M8 0L20-11V11Z" fill="${c}"/><ellipse cx="-3" rx="15" ry="10.500" fill="${c}"/><circle cx="-11" cy="-3" r="2.300" fill="#0f1218"/>`,1],
+  boat:["boats",c=>`<path d="M-19 7H19L12 17H-12Z" fill="#b98a5a"/><path d="M1-19V4H18Z" fill="${c}"/><path d="M-2-12V4H-12Z" fill="${c}" opacity=".7"/>`,1],
+  car:["cars",c=>`<path d="M-19 9V0L-11-1-6-10H8L13-1 19 1V9Z" fill="${c}"/><path d="M-7-1L-4-7H6L9-1Z" fill="#0f1218" opacity=".55"/><circle cx="-10" cy="10" r="5" fill="#a4adbd"/><circle cx="10" cy="10" r="5" fill="#a4adbd"/><circle cx="17" cy="3" r="2" fill="#fff"/>`,1],
+  cup:["cups",c=>`<path d="M9-6Q20-6 18 2T9 9" fill="none" stroke="${c}" stroke-width="4"/><path d="M-14-11H10L7 15H-11Z" fill="${c}"/>`,1]};
+const SK=Object.keys(SPR),TURNS=SK.filter(k=>!["star","flower","balloon"].includes(k)),CELL=58;
+const spr=(o,x="")=>`<g ${x} transform="translate(${o.x} ${o.y})"><rect x="-28" y="-28" width="56" height="56" fill="transparent"/>${o.gone?"":`<g transform="translate(${o.dx||0} 0) rotate(${o.r||0}) scale(${(o.f?-1:1)*o.s} ${o.s})">${SPR[o.k][1](PAINT[o.c])}</g>`}</g>`;
+const spread=n=>{const w=n<7?3:n<13?4:n<21?5:n<31?6:7,h=Math.ceil((n+(n>6?1:0))/w),at=mix(Array.from({length:w*h},(_,i)=>i)).slice(0,n);
+  return{w:w*CELL,h:h*CELL,at:at.map(i=>({x:(i%w+.5)*CELL+rnd(9)-4,y:(Math.floor(i/w)+.5)*CELL+rnd(9)-4}))}};
+
+/* ---------- Quick Count */
+const countQ=(l,i)=>{const n=Math.max(2,lerp(3,12,l)+rnd(3)-1),total=Math.max(n+2,lerp(6,40,l)+rnd(3)-1),kind=mix(SK),c=mix(PN),k=kind[0],more=l>=11&&i%3===0,side=l>=8&&l%2===0&&i%3===1;
+  const P=[],put=(k,c,f,hit)=>P.push({k,c,f,hit,s:.85+rnd(4)*.08,r:rnd(25)-12});let h,ans=n,why;
+  if(more){const a=n,b=Math.max(1,n-1-rnd(5)),k2=kind[1];for(let j=0;j<a;j++)put(k,one(c),0,1);for(let j=0;j<b;j++)put(k2,one(c),0,1);while(P.length<total)put(one(kind.slice(2)),one(c));
+    ans=a-b;h=`How many more ${SPR[k][0]} than ${SPR[k2][0]} are there?`;why=`There are ${a} ${SPR[k][0]} and ${b} ${SPR[k2][0]}. ${a} − ${b} = ${ans}.`}
+  else if(side){const d=one(SK.filter(x=>SPR[x][2]&&x!=="cup")),left=rnd(2);const native=d==="fish"?1:0; // fish are drawn facing left, cars and boats facing right
+    if(d==="boat")return countQ(l,i);for(let j=0;j<n;j++)put(d,one(c),left===native?0:1,1);const o=Math.min(total-n,Math.max(2,n+rnd(3)-1));for(let j=0;j<o;j++)put(d,one(c),left===native?1:0);while(P.length<total)put(one(SK.filter(x=>x!==d)),one(c));
+    h=`How many ${SPR[d][0]} are facing ${left?"left":"right"}?`;why=`${n} ${SPR[d][0]} are facing ${left?"left":"right"}.`}
+  else if(l<4){for(let j=0;j<n;j++)put(k,l<2?c[0]:one(c),0,1);while(P.length<total)put(l<3?kind[1]:one(kind.slice(1,4)),one(c));h=`How many ${SPR[k][0]} can you see?`;why=`There are ${n} ${SPR[k][0]}.`}
+  else if(l>5&&i%3===2){for(let j=0;j<n;j++)put(one(kind.slice(0,5)),c[0],0,1);while(P.length<total)put(one(kind.slice(0,5)),one(c.slice(1)));h=`How many ${c[0]} things can you see?`;why=`${n} things are ${c[0]}.`}
+  else{for(let j=0;j<n;j++)put(k,c[0],0,1);let o=Math.round((total-n)*.45);while(o--)put(k,one(c.slice(1)));while(P.length<total)put(one(kind.slice(1,4)),Math.random()<.5?c[0]:one(c));h=`How many ${c[0]} ${SPR[k][0]} can you see?`;why=`There are ${n} ${c[0]} ${SPR[k][0]}.`}
+  const S=spread(P.length),secs=l>=13?lerp(15,11,l)+(more?5:0):0,o=[ans];for(const d of mix([-2,-1,1,2,3]))if(o.length<4&&ans+d>0&&!o.includes(ans+d))o.push(ans+d);for(let d=4;o.length<4;d++)o.push(ans+d);
+  return{h,sub:secs?`Look fast! The picture hides after ${secs} seconds.`:"",ans,P,pic:`<svg class="scene${secs?" flash":""}" ${secs?`style="--s:${secs}s"`:""} viewBox="0 0 ${S.w} ${S.h}" role="img" aria-label="Small pictures to count">${P.map((p,j)=>spr({...p,...S.at[j]},p.hit?"":`class="x"`)).join("")}</svg>`,opts:o.sort((a,b)=>a-b).map(x=>({t:x,ok:x===ans})),why}};
+const countQs=l=>Array.from({length:PER},(_,i)=>countQ(l,i));
+
+/* ---------- Spot the Difference */
+const spotQs=l=>Array.from({length:PER},()=>{const n=lerp(6,28,l),nd=l<4?1:l<9?2:3,S=spread(n),A=S.at.map(p=>({...p,k:one(SK),c:one(PN),s:1,r:0,f:rnd(2)})),B=A.map(o=>({...o})),bad=[];
+  const how=mix(l<5?["gone","color","kind"]:l<8?["gone","color","kind","flip","size"]:l<12?["color","flip","size","turn"]:["flip","size","turn","move","color"]);
+  for(const i of mix(A.map((_,i)=>i))){if(bad.length===nd)break;const o=B[i],w=how[bad.length%how.length];
+    if(w==="gone")o.gone=1;else if(w==="color")o.c=one(PN.filter(x=>x!==o.c));else if(w==="kind")o.k=one(SK.filter(x=>x!==o.k));else if(w==="size")o.s=l<10?.6:.7;
+    else if(w==="flip"){if(!SPR[o.k][2])continue;o.f=o.f?0:1}else if(w==="turn"){if(!TURNS.includes(o.k))continue;o.r=one([-1,1])*lerp(60,28,l)}else o.dx=one([-1,1])*13;
+    bad.push(i)}
+  while(bad.length<nd){const i=A.findIndex((_,i)=>!bad.includes(i));B[i].c=one(PN.filter(x=>x!==B[i].c));bad.push(i)}
+  return{spot:bad,sec:lerp(25,60,l),A,B,W:S.w,H:S.h}});
+async function askSpot(q){const n=q.spot.length,found=new Set();let miss=0,over=false;
+  const side=(o,t)=>`<svg class="scene" viewBox="-4 -4 ${q.W+8} ${q.H+8}" aria-label="${t} picture">${o.map((p,i)=>spr(p,`data-i="${i}" tabindex="0" role="button" aria-label="${t} picture, item ${i+1}"`)).join("")}<g class="rings"></g></svg>`;
+  app.innerHTML=`<div class="play wide">${top_()}<div class="box"><h2>${n===1?"Find the difference":`Find ${n} differences`}</h2><p class="sub" id="f">Tap what changed, in either picture. You have 3 tries.</p><div class="two" id="o">${side(q.A,"First")}${side(q.B,"Second")}</div><div class="say" id="s" role="status"></div></div><div class="row"><button class="btn q" id="x">Leave level</button></div></div>`;
+  $("x").onclick=leave;
+  const ring=(i,c)=>app.querySelectorAll(".rings").forEach(g=>g.insertAdjacentHTML("beforeend",`<circle cx="${q.A[i].x}" cy="${q.A[i].y}" r="27" fill="none" stroke="${c}" stroke-width="4"/>`));
+  const end=s=>{if(over)return;over=true;stop();const ok=found.size===n;if(ok){G.pts+=speed(s);G.good++}else q.spot.forEach(i=>found.has(i)||ring(i,"#ff5f5f"));
+    $("s").innerHTML=ok?`Sharp eyes! +${speed(s)}`:`${miss>2?"No tries left.":"Time's up!"} <span>The red circle${n-found.size>1?"s show":" shows"} what you missed.</span>`;next()};
+  const now=clock(end),tap=e=>{const g=e.target.closest("[data-i]");if(!g||over)return;const i=+g.dataset.i;if(found.has(i))return;
+    if(q.spot.includes(i)){found.add(i);ring(i,"#2ec4a6");$("f").textContent=`${found.size} of ${n} found.${found.size<n?" Keep going!":""}`;if(found.size===n)end(now())}
+    else{miss++;if(miss>2)return end(now());$("f").textContent=`That one is the same in both. ${3-miss} ${miss===2?"try":"tries"} left.`}};
+  $("o").onclick=tap;$("o").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();tap(e)}}}
+
+/* ---------- Memory Tiles */
+const memoryQs=l=>Array.from({length:PER},(_,i)=>{const order=l>=8&&i%3===2,w=l<3?3:l<8?4:l<12?5:6,n=order?lerp(1,7,l):Math.min(lerp(3,10,l),w*w-3);
+  return{mem:mix(Array.from({length:w*w},(_,j)=>j)).slice(0,n),w,order,sec:8+n*2}});
+async function askMemory(q){const me=G,n=q.mem.length;let k=0,slip=false,on=false,over=false,now;const got=new Set();
+  app.innerHTML=`<div class="play">${top_()}<div class="box"><h2 id="h">${q.order?"Remember the order":"Remember the tiles"}</h2><p class="sub" id="f">${q.order?`${n} tiles will light up one by one.`:`${n} tiles light up. Look carefully.`}</p><div class="mem" id="o" style="--w:${q.w}">${Array.from({length:q.w*q.w},(_,i)=>`<button data-i="${i}" disabled aria-label="Tile ${i+1}"></button>`).join("")}</div><div class="say" id="s" role="status"></div></div><div class="row"><button class="btn q" id="x">Leave level</button></div></div>`;
+  $("x").onclick=leave;const T=[...$("o").children],wait=t=>new Promise(r=>setTimeout(r,t)),here=()=>G===me&&me.qs[me.i]===q&&T[0].isConnected;
+  await wait(800);if(!here())return;
+  if(q.order)for(const i of q.mem){T[i].classList.add("lit");await wait(600);if(!here())return;T[i].classList.remove("lit");await wait(180);if(!here())return}
+  else{q.mem.forEach(i=>T[i].classList.add("lit"));await wait(900+n*260);if(!here())return;q.mem.forEach(i=>T[i].classList.remove("lit"))}
+  on=true;T.forEach(b=>b.disabled=false);$("h").textContent=q.order?"Tap them in the same order":"Now tap the tiles that lit up";$("f").textContent="One slip is allowed.";
+  const end=s=>{if(over)return;over=true;stop();const ok=got.size===n,p=slip?110:speed(s);if(ok){G.pts+=p;G.good++}T.forEach(b=>b.disabled=true);
+    if(!ok)q.mem.forEach((i,j)=>{if(!got.has(i)){T[i].classList.add("missed");if(q.order)T[i].textContent=j+1}});
+    $("s").innerHTML=ok?`${slip?"Got them all, with one slip.":"Perfect memory!"} +${p}`:`Not this time. <span>The gold tiles are the ones left to find.</span>`;next()};
+  now=clock(end);$("o").onclick=e=>{const b=e.target.closest("button");if(!b||!on||over)return;const i=+b.dataset.i;if(got.has(i))return;
+    if(q.order?q.mem[k]===i:q.mem.includes(i)){got.add(i);k++;b.classList.add("hit");if(q.order)b.textContent=k;if(got.size===n)end(now())}
+    else{b.classList.add("bad");setTimeout(()=>b.classList.remove("bad"),500);if(slip)return end(now());slip=true;$("f").textContent="Careful, that was your one slip."}}}
+
+/* ---------- Missing Piece: pictures made of bands, discs and rings, with a square cut out */
+const PC=["#3a6cf0","#e8c36a","#2ec4a6","#ff7a6b","#f5f7fa","#8f6bff"],PW=240;
+const within=(s,x,y)=>s.t==="b"?Math.abs(x*s.nx+y*s.ny-s.d)<s.w/2:s.t==="d"?Math.hypot(x-s.x,y-s.y)<s.r:Math.abs(Math.hypot(x-s.x,y-s.y)-s.r)<s.w/2;
+const hue=(S,x,y)=>{for(let i=S.length-1;i>=0;i--)if(within(S[i],x,y))return S[i].c;return 0};
+const paint=S=>`<rect x="-300" y="-300" width="900" height="900" fill="#222c45"/>`+S.map(s=>s.t==="b"?`<path d="M${(s.nx*s.d-s.ny*600).toFixed(1)} ${(s.ny*s.d+s.nx*600).toFixed(1)}L${(s.nx*s.d+s.ny*600).toFixed(1)} ${(s.ny*s.d-s.nx*600).toFixed(1)}" stroke="${s.c}" stroke-width="${s.w}"/>`:`<circle cx="${s.x}" cy="${s.y}" r="${s.r}" ${s.t==="d"?`fill="${s.c}"`:`fill="none" stroke="${s.c}" stroke-width="${s.w}"`}/>`).join("");
+/* what a piece looks like at u,v (0 to 1), after turning or mirroring it */
+const at=(p,z,u,v)=>{if(p.m)u=1-u;for(let i=0;i<p.r;i++)[u,v]=[v,1-u];return hue(p.S,p.x+u*z,p.y+v*z)};
+const GRID=Array.from({length:256},(_,i)=>[(i%16+.5)/16,(Math.floor(i/16)+.5)/16]),RIM=Array.from({length:80},(_,i)=>{const t=(i%20+.5)/20;return[[t,.03],[t,.97],[.03,t],[.97,t]][Math.floor(i/20)]});
+const differ=(a,b,z,pts)=>pts.filter(([u,v])=>at(a,z,u,v)!==at(b,z,u,v)).length/pts.length;
+const pieceSvg=(p,z)=>`<svg viewBox="0 0 ${z} ${z}" aria-hidden="true"><g transform="${p.r||p.m?`translate(${z/2} ${z/2}) ${p.m&&p.r?`rotate(${90*p.r}) scale(-1 1)`:p.m?"scale(-1 1)":`rotate(${90*p.r})`} translate(${-z/2} ${-z/2}) `:""}translate(${-p.x} ${-p.y})">${paint(p.S)}</g></svg>`;
+const pieceQ=l=>{for(let t=0;;t++){const S=[],z=lerp(80,58,l),c=()=>one(PC);
+    for(let i=lerp(3,6,l);i--;){const a=rnd(180)*Math.PI/180,nx=+Math.cos(a).toFixed(4),ny=+Math.sin(a).toFixed(4);S.push({t:"b",nx,ny,d:Math.round(120*nx+120*ny+rnd(200)-100),w:14+rnd(l<6?22:14),c:c()})}
+    for(let i=2+(l>7);i--;)S.push({t:"d",x:rnd(PW),y:rnd(PW),r:24+rnd(34),c:c()});for(let i=2+(l>4);i--;)S.push({t:"o",x:rnd(PW),y:rnd(PW),r:34+rnd(50),w:9+rnd(8),c:c()});
+    const M=mix(S),p={S:M,x:16+rnd(PW-32-z),y:16+rnd(PW-32-z),r:0,m:0},n={};GRID.forEach(([u,v])=>{const h=at(p,z,u,v);n[h]=(n[h]||0)+1});
+    if(Object.values(n).filter(x=>x>18).length<3)continue;
+    const out=[p],gap=l<4?.45:l<8?.32:l<12?.24:.18,edge=l<8?.3:.2;
+    for(let k=0;k<160&&out.length<4;k++){const w=l<5?0:l<10?rnd(3):1+rnd(3);let o;
+      if(w===0)o={...p,x:rnd(PW-z),y:rnd(PW-z)};else if(w===1)o={...p,r:rnd(4),m:rnd(2)};else if(w===2){const s=lerp(26,11,l),a=Math.random()*6.283;o={...p,x:p.x+Math.round(Math.cos(a)*s),y:p.y+Math.round(Math.sin(a)*s)}}
+      else{const j=rnd(M.length);o={...p,S:M.map((s,i)=>i!==j?s:rnd(2)?{...s,c:one(PC.filter(x=>x!==s.c))}:s.t==="b"?{...s,d:s.d+one([-1,1])*(11+rnd(6))}:{...s,r:s.r+one([-1,1])*(9+rnd(6))})}}
+      if(out.every(x=>differ(x,o,z,GRID)>=gap)&&differ(p,o,z,RIM)>=edge)out.push(o)}
+    if(out.length<4)continue;
+    return{h:"Which piece fits the gap?",cls:"pc",p,z,out,pic:`<svg class="puz" viewBox="0 0 ${PW} ${PW}" role="img" aria-label="A pattern with one square missing">${paint(M)}<g class="hole"><rect x="${p.x}" y="${p.y}" width="${z}" height="${z}" fill="#0f1218" stroke="#fff" stroke-width="2.500" stroke-dasharray="7 5"/><text x="${p.x+z/2}" y="${p.y+z/2+11}" text-anchor="middle" font-size="32" font-weight="600" fill="#e8c36a">?</text></g></svg>`,opts:mix(out).map((o,i)=>({t:pieceSvg(o,z),ok:o===p})),why:"Every line and curve carries on across the edges."}}};
+const pieceQs=l=>Array.from({length:PER},()=>pieceQ(l));
+
+/* ---------- game icons: m = main colour, a = accent, solid or line */
+const GLYPH={
+ lab:(f,s,a)=>`<path ${f} d="M32 8a17 17 0 0 0-10 30.700c2 1.600 3 3.300 3 5.300h14c0-2 1-3.700 3-5.300A17 17 0 0 0 32 8Z"/><path ${s} d="M26 50H38M28.500 56H35.500"/><path ${a} d="M27 27L32 32L37 27M32 32V42"/>`,
+ piece:(f,s,a)=>`<path ${f} d="M12 22H24.500a6.500 6.500 0 1 1 11 0H46V32.500a6.500 6.500 0 1 1 0 11V54H12V43.500a6.500 6.500 0 1 0 0-11Z"/>`,
+ memory:(f,s,a,A)=>[0,1,2,3,4,5,6,7,8].map(i=>`<rect ${[1,3,8].includes(i)?A:f} x="${10+i%3*15.500}" y="${10+Math.floor(i/3)*15.500}" width="12.500" height="12.500" rx="3"/>`).join(""),
+ spot:(f,s,a,A)=>`<path ${f} d="M5 32Q18 14 32 14T59 32Q46 50 32 50T5 32Z"/><circle ${A} cx="32" cy="32" r="10"/>`,
+ count:(f,s,a,A)=>`<path ${s} d="M11 9V55M53 9V55M11 19H53M11 32H53M11 45H53"/>${[[19,19],[28,19],[44,19],[19,32],[36,32],[45,32],[19,45],[28,45],[37,45]].map(([x,y],i)=>`<circle ${i%3===2?A:f} cx="${x}" cy="${y}" r="4.600"/>`).join("")}`,
+ flags:(f,s,a,A)=>`<path ${s} d="M14 8V57"/><path ${f} d="M14 11Q24 5 34 11T54 11V37Q44 43 34 37T14 37Z"/><circle ${A} cx="34" cy="24" r="6.500"/>`,
+ landmark:(f,s,a,A)=>`<path ${f} d="M8 25L32 9L56 25Z"/><path ${s} d="M16 31V47M26.700 31V47M37.300 31V47M48 31V47M9 54H55"/>`,
+ logo:(f,s,a,A)=>`<circle ${s} cx="27" cy="27" r="17"/><path ${s} stroke-width="7" d="M40 40L55 55"/><path ${a} d="M21.500 23.500a5.500 5.500 0 1 1 8 4.900Q27 29.700 27 32M27 37V37.200"/>`,
+ angle:(f,s,a,A)=>`<path ${s} d="M46 10L11 52H56"/><path ${a} d="M24.500 36Q33 42 33 52"/>`,
+ convert:(f,s,a,A)=>`<path ${s} d="M10 22H52M42 12L52 22L42 32"/><path ${a} d="M54 43H12M22 33L12 43L22 53"/>`};
+const HUES={lab:["#8f6bff","#5b34d6"],piece:["#ff8a6b","#d9482f"],memory:["#2fc7d6","#0f7f94"],spot:["#ff6fa5","#c62f6d"],count:["#ffb83d","#d97a0b"],flags:["#4f8bff","#1f4fcf"],landmark:["#e3b75a","#a8741c"],logo:["#6f86a8","#3c4d6b"],angle:["#35c98a","#11804f"],convert:["#5fb3ff","#1f74c4"]};
+const glyph=(k,m,a,line)=>{const st=c=>`fill="none" stroke="${c}" stroke-width="${line?3.4:4.5}" stroke-linecap="round" stroke-linejoin="round"`;return GLYPH[k](line?st(m):`fill="${m}"`,st(m),st(a),line?st(a):`fill="${a}"`)};
+const tile=k=>`<svg viewBox="0 0 96 96" aria-hidden="true"><defs><linearGradient id="gi-${k}" x2="0" y2="1"><stop stop-color="${HUES[k][0]}"/><stop offset="1" stop-color="${HUES[k][1]}"/></linearGradient></defs><rect width="96" height="96" rx="24" fill="url(#gi-${k})"/><g transform="translate(16 16)">${glyph(k,"#fff",["lab","spot"].includes(k)?HUES[k][1]:"#ffe08a")}</g></svg>`;
+
 /* ---------- the games */
 const GAMES={
   flags:{name:"Flags",text:"Name the country from its flag, from world famous to rarely seen.",sec:l=>lerp(15,9,l),make:flagQs,get art(){return`<img src="${flag("BR")}" alt="">`},stages:["Famous flags","Well-known flags, with more similar choices","Countries from every region","Find the right flag for a country","The rarest flags in the world"]},
@@ -246,15 +363,20 @@ const GAMES={
   lab:{name:"Brain Lab",text:"Spot the rule and complete the pattern.",sec:l=>l<6?30:l<11?40:55,make:labQs,art:cells([0,1,2,1,2,0,2,0,null].map(x=>x===null?null:shape([x,0])),3,""),stages:["Repeating patterns and counting","Grids of dots, arrows and shapes","Two rules at once","Hidden steps and layered pictures","Mixed rules for experts"]},
   convert:{name:"Unit Swap",text:"From metres and minutes to miles, pounds and °F.",sec:l=>l<4?15:20,make:swapQs,art:`<svg viewBox="0 0 186 88" aria-hidden="true"><g font-size="25" font-weight="600" text-anchor="middle"><text x="32" y="53" fill="#f5f7fa">km</text><text x="146" y="53" fill="#e8c36a">miles</text></g><path d="M66 36H94M87 29L94 36L87 43M94 54H66M73 47L66 54L73 61" fill="none" stroke="#3a6cf0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,stages:["Metres, kilos and hours","Decimals, inches and cm","Miles, pounds and feet","Gallons, speed and temperature","Close answers and expert units"]},
   logo:{name:"Brand Detective",text:"Three clues, one famous brand. The fewer clues you need, the more points you win.",sec:()=>null,make:logoQs,art:`<svg viewBox="0 0 100 88" aria-hidden="true"><circle cx="43" cy="38" r="25" fill="none" stroke="#f5f7fa" stroke-width="6"/><path d="M62 57L82 78" stroke="#3a6cf0" stroke-width="9" stroke-linecap="round"/><text x="43" y="49" text-anchor="middle" font-size="32" font-weight="600" fill="#e8c36a">?</text></svg>`,stages:["World-famous brands","Food, fashion and technology","Origins and old names","Travel, health and food stories","Expert business history"]},
-  landmark:{name:"World Wonders",text:"A blurred photo of a famous place. Name it early for more points.",sec:()=>null,make:worldQs,art:`<svg viewBox="0 0 90 60" aria-hidden="true"><path d="M8 52H82M16 52V26M30 52V26M45 52V26M60 52V26M74 52V26M10 24L45 8L80 24Z" fill="none" stroke="#e8c36a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>`,stages:["The most famous places on Earth","Well-known places, with more similar choices","Blurrier photos and close choices","Name the place, or the country it's in","Hidden wonders, for real explorers"]}
+  landmark:{name:"World Wonders",text:"A blurred photo of a famous place. Name it early for more points.",sec:()=>null,make:worldQs,art:`<svg viewBox="0 0 90 60" aria-hidden="true"><path d="M8 52H82M16 52V26M30 52V26M45 52V26M60 52V26M74 52V26M10 24L45 8L80 24Z" fill="none" stroke="#e8c36a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>`,stages:["The most famous places on Earth","Well-known places, with more similar choices","Blurrier photos and close choices","Name the place, or the country it's in","Hidden wonders, for real explorers"]},
+  piece:{name:"Missing Piece",text:"Find the one piece that completes the picture.",sec:l=>lerp(20,40,l),make:pieceQs,art:tile("piece"),stages:["Big pieces, very different choices","More lines, curves and rings","Pieces that are turned or slightly moved","Smaller pieces, closer choices","Tiny changes, for the sharpest eyes"]},
+  memory:{name:"Memory Tiles",text:"Watch the tiles light up, then tap them from memory.",sec:()=>10,make:memoryQs,art:tile("memory"),stages:["3 or 4 tiles on a small board","A bigger board","More tiles, and remembering the order","Up to 8 tiles on a 25-tile board","A 36-tile board and longer orders"]},
+  spot:{name:"Spot the Difference",text:"Two pictures that look the same. Find what changed.",sec:l=>lerp(25,60,l),make:spotQs,art:tile("spot"),stages:["One clear difference","Two differences, and things that flip","Busier pictures","Three small changes","Tiny changes in crowded pictures"]},
+  count:{name:"Quick Count",text:"Count the right things before time runs out.",sec:l=>lerp(15,32,l),make:countQs,art:tile("count"),stages:["Count one kind of thing","Count by colour and kind","Which way are they facing?","Compare two groups","The picture hides, so count fast"]}
 };
+const SHELF=[["Brain games",["lab","piece","memory","spot","count"]],["Know your world",["flags","landmark","logo"]],["Numbers and shapes",["angle","convert"]]];
 const STAR="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.300 5.800 21l1.600-7L2 9.200l7.100-.6z",stars=(n,s=16)=>[1,2,3].map(i=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><path d="${STAR}" fill="${i<=n?"#e8c36a":"#4a5368"}"/></svg>`).join("");
 let G=null,tick=null;
 const stop=()=>{clearInterval(tick);tick=null};
 function menu(){stop();G=null;scrollTo(0,0);
   app.innerHTML=`<h1 style="font-size:clamp(34px,6vw,50px)">Games</h1><p class="lead">Quick challenges away from the 18 subjects. Each game has ${LEVELS} levels that get harder step by step. ${where==="account"?"Your levels are saved to your account.":where==="offline"?"Your account can't be reached right now, so your levels are saved on this device for the moment.":"Your levels are saved on this device. Log in to keep them everywhere."}</p>
-  <div class="games">${Object.entries(GAMES).map(([k,g])=>`<button class="g" data-k="${k}"><span class="art">${g.art}</span><h2>${g.name}</h2><p>${g.text}</p><span class="best">${done(k)?`${done(k)} of ${LEVELS} levels · ${total(k).toLocaleString()} points`:"Start at Level 1"}</span></button>`).join("")}</div>`;
-  app.querySelector(".games").onclick=e=>{const b=e.target.closest("button");if(b)map(b.dataset.k)}}
+  ${SHELF.map(([t,ks])=>`<h2 class="shelf">${t}</h2><div class="games">${ks.map(k=>[k,GAMES[k]]).map(([k,g])=>`<button class="g" data-k="${k}"><span class="art">${g.art}</span><h2>${g.name}</h2><p>${g.text}</p><span class="best">${done(k)?`${done(k)} of ${LEVELS} levels · ${total(k).toLocaleString()} points`:"Start at Level 1"}</span></button>`).join("")}</div>`).join("")}`;
+  app.querySelectorAll(".games").forEach(d=>d.onclick=e=>{const b=e.target.closest("button");if(b)map(b.dataset.k)})}
 function map(k){stop();G=null;scrollTo(0,0);const g=GAMES[k];
   app.innerHTML=`<button class="btn q" id="b">‹ All games</button><h1 style="font-size:clamp(32px,6vw,46px);margin-top:20px">${g.name}</h1><p class="lead" style="margin-bottom:18px">${done(k)} of ${LEVELS} levels passed · ${total(k).toLocaleString()} points. </p>
   <div class="path" id="p">${Array.from({length:LEVELS},(_,i)=>{const l=i+1,pr=premium(k,l),o=open_(k,l)&&!pr,x=prog(k).best[l]?.stars||0;return`<button class="lv ${x?"done":o?"open":""}" data-l="${l}" ${o||pr?"":"disabled"} aria-label="Level ${l}, ${x?`passed with ${x} star${x>1?"s":""}`:o?"open":pr?"Premium":"locked"}"><span class="o">${l}</span><span class="st">${pr?`<span class="tag">Premium</span>`:x?stars(x):""}</span></button>`}).join("")}</div>
@@ -269,14 +391,15 @@ const speed=s=>s<=G.sec*.3?150:s<=G.sec*.6?130:110;
 const leave=()=>map(G.k);
 async function ask(){const q=G.qs[G.i],me=G;scrollTo(0,0);
   if(G.k==="angle")return askAngle(q);
+  if(q.sec)G.sec=q.sec;if(q.mem)return askMemory(q);if(q.spot)return askSpot(q);
   if(q.clues)return askClues(q);
   if(q.world)return askWorld(q);
-  app.innerHTML=`<div class="play">${top_()}<div class="box"><h2>${q.h}</h2>${q.pic?`<div class="pic">${q.pic}</div>`:""}<div class="opts ${q.flags?"fl":""}" id="o">${q.opts.map((o,i)=>`<button data-i="${i}">${o.t}</button>`).join("")}</div><div class="say" id="s" role="status"></div></div><div class="row"><button class="btn q" id="x">Leave level</button></div></div>`;
+  app.innerHTML=`<div class="play">${top_()}<div class="box"><h2>${q.h}</h2>${q.sub?`<p class="sub">${q.sub}</p>`:""}${q.pic?`<div class="pic">${q.pic}</div>`:""}<div class="opts ${q.flags?"fl":q.cls||""}" id="o">${q.opts.map((o,i)=>`<button data-i="${i}" ${q.cls==="pc"?`aria-label="Piece ${i+1}"`:""}>${o.t}</button>`).join("")}</div><div class="say" id="s" role="status"></div></div><div class="row"><button class="btn q" id="x">Leave level</button></div></div>`;
   $("x").onclick=leave;
   try{await Promise.all([...app.querySelectorAll(".box img")].map(i=>i.decode()))}catch(e){}
   if(G!==me||me.qs[me.i]!==q||!$("o"))return;
   let over=false;const end=(s,pick)=>{if(over)return;over=true;stop();const ok=pick!=null&&q.opts[pick].ok;if(ok){G.pts+=speed(s);G.good++}
-    [...$("o").children].forEach((b,i)=>{b.disabled=true;b.className=q.opts[i].ok?"ok":i===pick?"no":"dim"});
+    app.querySelector(".box").classList.add("done");[...$("o").children].forEach((b,i)=>{b.disabled=true;b.className=q.opts[i].ok?"ok":i===pick?"no":"dim"});
     const w=q.flags&&pick!=null&&!ok?` You chose ${q.opts[pick].n}.`:"";
     $("s").innerHTML=`${ok?`Correct! +${speed(s)}`:pick==null?"Time's up!":"Not quite."} <span>${q.flags&&!ok?`The green one is the flag of ${q.opts.find(o=>o.ok).n}.`:q.why}${w}</span>`;next()};
   const now=clock(s=>end(s,null));$("o").onclick=e=>{const b=e.target.closest("button");if(b)end(now(),+b.dataset.i)}}
