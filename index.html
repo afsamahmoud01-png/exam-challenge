@@ -196,6 +196,7 @@ main{max-width:1140px;margin:auto;padding:28px max(16px,4vw) 72px}
 .phr input[type=file]{position:absolute;width:1px;height:1px;opacity:0}.up{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:12px;background:var(--deep3);cursor:pointer;font-weight:500}.up:focus-within{outline:3px solid var(--sun)}
 .lb{display:grid;gap:8px;margin-top:12px}.lb>div{display:grid;grid-template-columns:34px 40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 12px;border:1px solid var(--line);border-radius:14px;background:var(--deep)}.lb .me{border-color:var(--coral);background:var(--sel)}.lb .pic{width:40px;height:40px;border-radius:50%;overflow:hidden;display:grid;place-items:center}.lb .pic img{width:100%;height:100%;object-fit:cover}.lb .who{display:flex;gap:8px;align-items:center}.lb small{display:block;color:var(--soft)}.lb b.p{color:var(--gold)}
 button[disabled]{opacity:.6}.opt[disabled]{opacity:1}.opt.dim{opacity:.5}
+.gbs{padding:22px;margin:18px 0}.gbs h2{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.gbs h2 span{color:var(--gold);font-size:18px;font-weight:500}.gur{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;margin:14px 0 20px}.gur p{margin:2px 0 10px;color:var(--soft)}.gur .bar i{min-width:4px}.gbs small{color:var(--soft)}.gbl{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:18px 10px;text-align:center;margin-bottom:20px}.gbl>div{display:grid;justify-items:center}.gbl b{font-weight:500;line-height:1.2;margin-top:4px}.gbs a.pill{display:inline-flex;text-decoration:none;color:inherit}
 .dlg{position:fixed;inset:0;background:rgb(0 0 0/.7);display:grid;place-items:center;padding:16px;z-index:9}
 .dlg .card{max-width:430px;padding:24px;display:grid;gap:14px}
 .dlg h3{font-size:26px}
@@ -334,6 +335,7 @@ async function loadMember(){
   Object.assign(S.stats,{exams:h.exams,perfects:h.perfects,xp:pr.xp,days:h.days});S.recent=h.recent;S.ach=pr.medals;S.comms=cm.data.map(x=>x.community_id);
   S.main=pr.main_icon;S.title=pr.title_category;S.feat=pr.featured;S.usedMsg=old?.usedMsg||[];
   if(pr.photo_path||pr.photo_pending)member.photo=(await photoUrls([pr.photo_pending||pr.photo_path]))[0];
+  try{member.games=await rpc("my_games")}catch(e){member.games=null}
   return true}
 const photoUrls=async ps=>{if(!ps.length)return[];const {data}=await sb.storage.from("photos").createSignedUrls(ps,3600);return ps.map(p=>data?.find(d=>d.path===p)?.signedUrl||null)};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -675,11 +677,39 @@ function result(){
   $("mp").onclick=()=>go({v:"cat",no:r.no});
 }
 
+const {crest,guruSvg,METAL}=(()=>{/* ---------- game icons: m = main colour, a = accent, solid or line */
+const GLYPH={
+ lab:(f,s,a)=>`<path ${f} d="M32 8a17 17 0 0 0-10 30.700c2 1.600 3 3.300 3 5.300h14c0-2 1-3.700 3-5.300A17 17 0 0 0 32 8Z"/><path ${s} d="M26 50H38M28.500 56H35.500"/><path ${a} d="M27 27L32 32L37 27M32 32V42"/>`,
+ piece:(f,s,a)=>`<path ${f} d="M12 22H24.500a6.500 6.500 0 1 1 11 0H46V32.500a6.500 6.500 0 1 1 0 11V54H12V43.500a6.500 6.500 0 1 0 0-11Z"/>`,
+ memory:(f,s,a,A)=>[0,1,2,3,4,5,6,7,8].map(i=>`<rect ${[1,3,8].includes(i)?A:f} x="${10+i%3*15.500}" y="${10+Math.floor(i/3)*15.500}" width="12.500" height="12.500" rx="3"/>`).join(""),
+ spot:(f,s,a,A)=>`<path ${f} d="M5 32Q18 14 32 14T59 32Q46 50 32 50T5 32Z"/><circle ${A} cx="32" cy="32" r="10"/>`,
+ count:(f,s,a,A)=>`<path ${s} d="M11 9V55M53 9V55M11 19H53M11 32H53M11 45H53"/>${[[19,19],[28,19],[44,19],[19,32],[36,32],[45,32],[19,45],[28,45],[37,45]].map(([x,y],i)=>`<circle ${i%3===2?A:f} cx="${x}" cy="${y}" r="4.600"/>`).join("")}`,
+ flags:(f,s,a,A)=>`<path ${s} d="M14 8V57"/><path ${f} d="M14 11Q24 5 34 11T54 11V37Q44 43 34 37T14 37Z"/><circle ${A} cx="34" cy="24" r="6.500"/>`,
+ landmark:(f,s,a,A)=>`<path ${f} d="M8 25L32 9L56 25Z"/><path ${s} d="M16 31V47M26.700 31V47M37.300 31V47M48 31V47M9 54H55"/>`,
+ logo:(f,s,a,A)=>`<circle ${s} cx="27" cy="27" r="17"/><path ${s} stroke-width="7" d="M40 40L55 55"/><path ${a} d="M21.500 23.500a5.500 5.500 0 1 1 8 4.900Q27 29.700 27 32M27 37V37.200"/>`,
+ angle:(f,s,a,A)=>`<path ${s} d="M46 10L11 52H56"/><path ${a} d="M24.500 36Q33 42 33 52"/>`,
+ convert:(f,s,a,A)=>`<path ${s} d="M10 22H52M42 12L52 22L42 32"/><path ${a} d="M54 43H12M22 33L12 43L22 53"/>`};
+const HUES={lab:["#8f6bff","#5b34d6"],piece:["#ff8a6b","#d9482f"],memory:["#2fc7d6","#0f7f94"],spot:["#ff6fa5","#c62f6d"],count:["#ffb83d","#d97a0b"],flags:["#4f8bff","#1f4fcf"],landmark:["#e3b75a","#a8741c"],logo:["#6f86a8","#3c4d6b"],angle:["#35c98a","#11804f"],convert:["#5fb3ff","#1f74c4"]};
+const glyph=(k,m,a,line)=>{const st=c=>`fill="none" stroke="${c}" stroke-width="${line?3.4:4.5}" stroke-linecap="round" stroke-linejoin="round"`;return GLYPH[k](line?st(m):`fill="${m}"`,st(m),st(a),line?st(a):`fill="${a}"`)};
+/* ---------- badges: one for every 3 levels passed in a game. Guru: 3 stars on every level of every game */
+const METAL=[["Bronze","#e9b184","#8a4f22"],["Silver","#f7f9fc","#8593a8"],["Gold","#ffe9a0","#b07f1e"],["Platinum","#d9fff4","#3f9c93"],["Diamond","#d6f3ff","#7f6bff"]];
+const CREST="M48 4L86 16V46Q86 76 48 92Q10 76 10 46V16Z";let crestNo=0;
+const crest=(k,n,size=64)=>{const id="cr"+crestNo++,off=!n,[,a,b]=n?METAL[n-1]:["","#3a4252","#262d3b"],c=off?["#222936","#171c25"]:HUES[k];
+  return`<svg width="${size}" height="${size}" viewBox="0 0 96 96" aria-hidden="true"><defs><linearGradient id="${id}e" x2="1" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><linearGradient id="${id}f" x2="0" y2="1"><stop stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient></defs><path d="${CREST}" fill="url(#${id}e)"/><path d="${CREST}" transform="translate(6.200 5.800) scale(.87)" fill="url(#${id}f)"/><g transform="translate(${off?24:25.500} ${off?20:15}) scale(${off?.75:.7})" ${off?`opacity=".45"`:""}>${glyph(k,off?"#8b95a8":"#fff",off?"#5b6579":["lab","spot"].includes(k)?c[1]:"#ffe08a")}</g>${off?"":Array.from({length:n},(_,i)=>`<circle cx="${48+(i-(n-1)/2)*8}" cy="69" r="2.900" fill="${a}"/>`).join("")}</svg>`};
+const guruSvg=(on,size=84)=>{const id="gu"+crestNo++,c=on?["#ffeeb0","#c48a1c","#6b46e5","#24124f","#ffd45e"]:["#4a5368","#2d3443","#232a37","#171c25","#6b7588"];
+  return`<svg width="${size}" height="${size}" viewBox="0 0 96 96" aria-hidden="true"><defs><linearGradient id="${id}e" x2="1" y2="1"><stop stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient><radialGradient id="${id}f" cy=".35"><stop stop-color="${c[2]}"/><stop offset="1" stop-color="${c[3]}"/></radialGradient></defs><path d="${CREST}" fill="url(#${id}e)"/><path d="${CREST}" transform="translate(6.200 5.800) scale(.87)" fill="url(#${id}f)"/><path d="M27 53L23 30L37 40L48 23L59 40L73 30L69 53Z" fill="url(#${id}e)"/><rect x="27" y="56" width="42" height="6" rx="3" fill="url(#${id}e)"/><g fill="${c[4]}"><circle cx="23" cy="29" r="3.500"/><circle cx="48" cy="21" r="4"/><circle cx="73" cy="29" r="3.500"/>${[36,48,60].map((x,i)=>`<path transform="translate(${x} ${i===1?74:71}) scale(.25)" d="M0-19L5.500-6.500 19-5.300 8.800 3.600 12 17 0 9.800-12 17-8.800 3.600-19-5.300-5.500-6.500Z"/>`).join("")}</g></svg>`};
+return{crest,guruSvg,METAL}})();
+const GAME_NAMES={lab:"Brain Lab",piece:"Missing Piece",memory:"Memory Tiles",spot:"Spot the Difference",count:"Quick Count",flags:"Flags",landmark:"World Wonders",logo:"Brand Detective",angle:"Guess the Angle",convert:"Unit Swap"};
+const gameCard=()=>{const g=member?.games;if(!g)return"";const ks=Object.keys(GAME_NAMES),has={};let stars=0;for(const x of g.levels)if(GAME_NAMES[x.game]){(has[x.game]??=new Set()).add(x.level);stars+=x.stars}
+  const lv=k=>{let n=0;while(has[k]?.has(n+1))n++;return n},max=ks.length*45,n=ks.reduce((t,k)=>t+Math.floor(lv(k)/3),0);
+  return `<div class="card gbs"><h2>Game badges <span>${n} of ${ks.length*5}</span></h2><div class="gur">${guruSvg(g.guru,84)}<div><b>${g.guru?"Guru":"The road to Guru"}</b><p>${g.guru?"3 stars on every level of every game.":"Earn 3 stars on every level of every game to become a Guru, the highest title in the games."}</p><div class="bar"><i style="width:${g.guru?100:stars/max*100}%"></i></div><small>${g.guru?max:stars} of ${max} stars</small></div></div>
+   <div class="gbl">${ks.map(k=>{const l=lv(k),b=Math.floor(l/3);return `<div>${crest(k,b,64)}<b>${GAME_NAMES[k]}</b><small>${b?METAL[b-1][0]:"No badge yet"} · ${l}/15</small></div>`}).join("")}</div><a class="pill" href="games.html">Play games</a></div>`};
 function dash(){
   const st=S.stats,p=S.player;
   app.innerHTML=`<div class="greet"><div class="row"><span class="ph">${member?.photo?`<img src="${esc(member.photo)}" alt="Your photo">`:avatar(p.av,52)}</span><div><h1>${esc(p.name)}</h1><p><b>${myTitle()}</b> · ${RANKS[rankNo()][0]} · ${passedTotal()} of ${TOTAL} levels passed · ${esc(AGES[age()])}</p><div class="feat">${statusItems().filter(x=>x.id===mainItem().id||S.feat.includes(x.id)).map(x=>`<span title="${x.name}" role="img" aria-label="${x.name}">${x.svg(44)}</span>`).join("")}</div></div></div></div>
   <div class="card" style="padding:18px 22px;margin-top:6px"><b>Age group</b><p style="margin:4px 0 12px;color:var(--soft)">Each group has its own questions and progress. An older group unlocks when you pass levels 1–${GATE} in all 18 categories.</p><div class="ages" id="dage" style="max-width:520px">${Object.entries(AGES).map(([k,n])=>`<button type="button" data-k="${k}" aria-pressed="${k===age()}" class="${canUse(k)?"":"lk"}">${esc(n)}${canUse(k)?"":"<small>Locked</small>"}</button>`).join("")}</div></div>
   ${statusCard()}
+  ${gameCard()}
   <div class="stats">${[["Exams completed",st.exams],["Perfect scores",st.perfects],["Total XP",st.xp],["Day streak",streak()],["Achievements",`${S.ach.length}/${ACH.length}`],["Categories started",CATS.filter(c=>prog(c.no)).length]].map(([k,v],i)=>`<div ><b>${v}</b>${k}</div>`).join("")}</div>
   <div class="two">
     <div class="card ach"><h2>Achievements</h2>${ACH.map(([id,n,d],i)=>`<div class="${S.ach.includes(id)?"":"off"}">${medal(i,S.ach.includes(id))}<div><b>${n}</b><br><span style="color:var(--soft)">${d}</span></div></div>`).join("")}</div>
